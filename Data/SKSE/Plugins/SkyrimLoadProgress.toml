@@ -7,23 +7,24 @@
 # All timing values are milliseconds. Values below zero are treated as zero,
 # and values above 600000 are limited to 600000.
 
-[logging]
-# Per-load summaries and transition diagnostics can be useful when diagnosing
-# compatibility problems. Keep this off for normal play. Startup messages,
+[debugging]
+# Diagnostic features only. Leave these disabled for normal play.
+# TOML-enabled diagnostic messages use info level in Release and Debug builds.
+# This master switch also gates verbose queues, loaded entries and texture capture.
+# Includes per-load summaries and per-frame HDR/UI coverage during transitions.
+# This can write many lines during testing. Keep it off for normal play. Startup messages,
 # warnings, and errors are still written when it is false.
 loading = false
+
+# Save first-door scene/UI/output DDS textures for rendering investigations.
+# Requires loading=true. GPU readbacks stall rendering; leave off for visual tests.
+capture_transition_textures = false
 
 # Log individual queue mutations and aggregate progress samples. This can write
 # many lines during a cold load and only takes effect when loading is also true.
 verbose_queues = false
 
-[interface]
-# HUDMenu normally sits beneath Skyrim's opaque loading menus. Set this to true
-# to keep HUD elements such as health and stamina visible over custom loading
-# transitions. The default false matches vanilla presentation.
-show_hud_during_loading = false
-
-[logging.loaded_entries]
+[debugging.loaded_entries]
 # Log references when Skyrim actually enqueues their normal 3D or object-loading
 # work. Each entry includes the reference, base object, and cell Form IDs and
 # resolves their Editor IDs later on the game thread.
@@ -36,10 +37,34 @@ transferred_references = false
 # include LOD-related work, but it is not a direct count of generated LOD meshes.
 distant_references = false
 
+[interface]
+# HUDMenu normally sits beneath Skyrim's opaque loading menus. Set this to true
+# to keep HUD elements such as health and stamina visible over custom loading
+# transitions. The default false matches vanilla presentation.
+show_hud_during_loading = false
+
+# How long LoadingMenu Scaleform (tips, progress meter) takes to fade from
+# transparent to opaque during custom cold presentations. The active-grid
+# residency probe can temporarily classify a warm destination as cold; this
+# fade keeps tips and the meter from popping over the retained frame. Set to
+# 0 for an immediate full-opacity menu. Values above 600000 are limited to
+# 600000.
+loading_menu_fade_in_ms = 600
+
+[transitions]
+# Use the mod's retained-frame transitions for fast travel and save loads. Set
+# either option to false to leave Skyrim's LoadingMenu and FaderMenu presentation
+# completely vanilla for that load path. The progress meter remains available.
+fast_travel = true
+load_from_save = true
+
 [progress_bar]
-# Set this to false to disable the loading progress meter. Queue tracking stays
-# active, while diagnostic output follows the [logging] settings above.
-enabled = true
+# Controls where the loading progress meter is displayed:
+# "all"         = mod-owned and vanilla loading presentations
+# "custom_only" = only the mod's custom loading presentations
+# "disabled"    = never show the meter
+# Queue tracking stays active in every mode.
+mode = "all"
 
 # Position is measured inside the Loading Menu safe zone. The meter's visual
 # bounds are used, so its registration point does not affect placement.
@@ -51,7 +76,7 @@ x_percent = 50.0
 
 # y_percent = 0 places the meter against the top edge. y_percent = 100 places
 # its bottom edge against the bottom edge.
-y_percent = 92.0
+y_percent = 25.0
 
 # Width is a percentage of the progress meter's authored width. The center
 # stretches while the decorative end caps keep their original size. A value
@@ -67,7 +92,7 @@ enabled = true
 
 # Shader sample radius in render-target pixels. Larger values produce a stronger
 # blur. Valid values are 0.0 through 20.0. Setting this to 0.0 also disables blur.
-amount = 1.75
+amount = 2.0
 
 [warm]
 # A warm cell is already resident in memory. Warm loads always use the seamless
