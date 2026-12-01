@@ -1,34 +1,20 @@
 # Patch notes
 
 ## Changes
-- Reworked armor so light and heavy each climb with the metal, and a named set keeps the strength it was made for.
-- Reworked weapons so each metal hits in its own place, and a special blade stays inside that metal.
-- Reworked the forge so a weapon is made from bars and a suit still takes the full ingot. A repair spends one of that same piece, and melting the piece gives it back.
-- Added an Alt bind beside Shift in the emote list, so a pose can keep two keys and that same combo plays in the world.
-- Updated chitin so the light and the heavy both sit with expert armoursmithing.
-- Reworked Fortify Unarmed so it is a share of the punch, on the same scale as a blade's fortify. One-handed does not add to a punch, and the colored Moon Monk gauntlets stay plain.
-- Fixed a chair and a bed so the person across from you settles into the seat.
-- Fixed a spell so the crack when it lands is that spell's own hit.
-- Improved a crowded fight so spells cast around you no longer drag the world down.
-- Fixed a held spell so you hear that spell while it is held, and the sound stops when you let go.
-- Fixed a light you wear so the glow is that enchant, and it stays on while the piece is worn.
-- Fixed the town board so the hold name stands alone, and a job left unfinished stays in the town record.
-- Fixed a swing so it spends stamina once. Clicking through that same swing no longer drains the bar again.
-- Fixed a soak in the rain or a river so the dirt comes off in one go.
-- Added a wash at the town baths, so you can step up and come out clean.
-- Added a dice bag beside chat. Set your die, throw it, and the people standing with you hear the roll.
-- Fixed several dungeon events like grabbing weapons, casting on locations, things that trigger next steps properly.
-- Fixed a calling so it opens when the skills you already have meet it, even when one of those skills is asked for on two rows.
-- Fixed searching a body that is already down, so the prompt is there when you look at them.
-- Improved server performance when a crowd is sprinting.
-- Improved server performance when the benches are tempering.
-- Fixed cave doors so walking through takes you in, and an open passage no longer throws you back.
-- Fixed levers and gates so a pull opens the way, and a locked door opens with the key.
-- Fixed magicka burn so a bar you spend and then let fill stays filled. The next cast no longer dumps it empty and takes the cost out of your health, and a spell you keep holding still lands, including a heal you are channeling.
-- Fixed the camps and ruins so a bandit, a wizard, a ghost, or one of the Forsworn who is sitting, mining, or working will stand up and attack when you walk up close.
-- Fixed a fight so once you are bleeding on the ground NPC's stop hitting you and stop standing frozen over your body. When no one is left to fight, they turn and head for home.
-- Fixed the walk home so a NPC who makes it back to camp is restored, health, magicka, and stamina together. One who gives up on the road stays as hurt as the fight left them.
-- Fixed a town board contract so each item shows once, and the one you post is the piece a courier can hand over.
-- Reworked worn enchantments so extra pieces of the same gift add less the more you wear. Carry weight still adds in full.
-- Fixed a player report so the one you send still reaches the staff when the realm is busy.
-- Reworked several armor recipes, light/heavy and re-tiered and balanced their numbers to make more sense and cover more tiers
+- Fixed a mount so it lets go when the rider is already gone.
+- Fixed the dice so picking one throws it, and a chosen attribute changes that throw. A roll someone asks of you still waits for your press.
+- Updated the metals so each piece reads as an ingot, a bar, or a tab.
+- Fixed a favorited weapon so every copy of it keeps its own heart.
+- Fixed the tutorial prompts so they stay quiet.
+- Added worship, so a kneel at a shrine or a Daedric statue swears you to one god and the week's devotion deepens the gift. A prayer from the menu keeps the faith, and the blessing itself waits at the shrine.
+- Fixed animal companions so one close by comes with you, and one left behind or told to stay keeps its place.
+- Fixed a stayed companion so it holds its ground until something attacks it.
+- Fixed animal commands so they do nothing while someone is riding that animal.
+- Updated chitin armor so the light shell stands with the finer hides and the heavy shell stands with plate.
+- Reworked lessons so a practiced hand can set experience aside and offer a share to anyone still climbing that skill. The lesson leaves a lift that lasts until they catch up.
+- Fixed the seat behind a rider so a living passenger sits the horse. Someone who is down still lies across the saddle.
+- Improved showing a Calian so it hangs open from your hands, the lid resting in your fingertips.
+- Improved hitches when people are casting near by
+- Improved login flow and client hitches.
+- Improved an open pack so the wear on a piece updates when it changes, and a list that is sitting still stays still.
+- Fixed the Shrine of Jhunal so a prayer there absorbs a spell and takes the place of your other blessing.
