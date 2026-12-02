@@ -1,6 +1,32 @@
 # Patch notes
 
 ## Changes
+- Fixed the mirror so your race, skin, and face stay put, and you can still change your hair, your weight, and your paints.
+- Fixed drowning so the water hurts you while your head is under, even when the struggle pulls you off the swim.
+- Fixed a seat so someone sitting or lying stays there.
+- Improved a glow worn on gear so it casts a real light.
+- Improved Luck and Personality so a gift of either one counts when the world rolls for you. Dibella's blessing is Personality.
+- Fixed enchanting so the menu opens when the craft is yours, and a learned enchantment stays known.
+- Improved spell study so a lesson under a day counts the hours and minutes left.
+- Fixed an escort so you can let them go, and your weapon stays down while you lead them.
+- Improved stealth so a god who hides you, or exposes you, changes whether you are seen.
+- Improved a fire so a lit hearth, a campfire, a forge, or a spit is a place you can sit and rest.
+- Fixed the prince shrines so the statues answer a prayer, and the shrines that had gone dark answer again.
+- Improved worship so a god's price is its own card, and the gift no longer pins a follower in place.
+- Added the craft seats to a hold stone, from the woodcutter to the tamer, and the Bosmer kin match those seats.
+- Added ranks for the Blades.
+- Updated the wilds so a creature list follows the ground only when that list belongs to the land.
+- Fixed the craft lists so expert leather reads as leatherworking, and a metal bow reads as smithing.
+- Fixed the load-order screen so the back button stays red and readable.
+- Added Endurance jewelry for the crafts that never had a ring. You learn one by disenchanting a piece you find, the same as any other enchant.
+- Fixed the werewolf so the beast sheds your spells and armor, and the claws come out.
+- Fixed werewolf claws so they strike as the beast and grow with Lycanthropy.
+- Fixed the feast so a werewolf eats a corpse to linger in the beast, and the meal is seen by those nearby.
+- Fixed the crafting lists so each piece shows the craft that shapes it, and how far along that craft it sits.
+- Added Insight, a potion that makes every skill earn more from practice. It brews from a crimson nirnroot and a daedra heart.
+- Updated the energy drinks. The effect is Endurance now, and Draught stays the size of the bottle.
+- Fixed Reincarnation so an honorable death leaves the blessing on you, and every honorable death after that makes it stronger.
+- Fixed cave doors so walking in carries you into the delve and leaves you there.
 - Improved skill tips so a craft you can teach shows its power beside the perks, and the experience you can pass on sits with that lesson.
 - Improved eyes so a long look stays where you put it, they glance up and down with you, and they find the camera when you turn it around to see your face.
 - Reworked smithing so leather stays on the leather station, metal on the forge, and cloth on the loom. A wood bow or staff stays carpentry, and a metal bow stays with the smith.
@@ -9,8 +35,8 @@
 - Reworked worn armor so a set protects like the material it is made from. Light leather stays light, scale sits in the middle, and plate sits with the heavy metals.
 - Reworked weapons onto whole ingots, with a long blade a step above the sword of that metal, and a melt returns that ingot. Bars and tabs are still there for the smaller stock.
 - Reworked repairs so a piece takes its own main material, and a melt hands that material back.
-- Updated hold and faction arms so a writ or the right membership opens them, and you still need the craft skill. A hold's blacksmith, tailor, carpenter, or leatherworker carries the hold perk, and every member of a faction carries that faction's perk.
-- Updated ancestral armor so your bloodline or a writ opens it, and the craft skill is still required.
+- Updated hold and faction arms so a writ or the right membership opens them. A hold's blacksmith, tailor, carpenter, or leatherworker carries the hold perk, and every member of a faction carries that faction's perk.
+- Updated ancestral armor so your bloodline or a writ opens it.
 - Updated painted shields so the forge lists the plain shield, and a painted one tempers and melts only while you carry it.
 - Removed the food, drink, and potions from dungeons, so a delve no longer feeds you for free. Cooks and alchemists are where those come from now.
 - Updated Mirror, invisibility, shroud, and muffle drinks so they fade when the bottle says they do. A mirror still throws blows back, and it no longer lasts the hour.

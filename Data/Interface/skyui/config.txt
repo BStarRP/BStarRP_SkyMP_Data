@@ -519,7 +519,7 @@ columns.tierColumn.type = TEXT
 columns.tierColumn.name = 'Tier'
 columns.tierColumn.states = 1
 columns.tierColumn.width = 0.12
-columns.tierColumn.indent = 18
+columns.tierColumn.indent = 0
 columns.tierColumn.border = a_textBorder
 columns.tierColumn.label.textFormat.color = 0xe5d188
 columns.tierColumn.label.textFormat.align = left
@@ -536,7 +536,7 @@ columns.tierColumn.state1.sortOptions = <{ASCENDING | CASEINSENSITIVE}, {ASCENDI
 columns.skillColumn.type = TEXT
 columns.skillColumn.name = 'Skill'
 columns.skillColumn.states = 1
-columns.skillColumn.width = 0.13
+columns.skillColumn.width = 0.18
 columns.skillColumn.border = a_textBorder
 columns.skillColumn.label.textFormat.color = 0xe5d188
 columns.skillColumn.label.textFormat.align = left
@@ -771,11 +771,11 @@ views.defaultCraftingView.primaryColumn = craftNameColumn
 views.defaultCraftingView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
 
 views.disenchantView.primaryColumn = craftNameColumn
-views.disenchantView.columns = <equipColumn, iconColumn, craftNameColumn, disenchantEffectColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn>
+views.disenchantView.columns = <equipColumn, iconColumn, craftNameColumn, disenchantEffectColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn>
 views.disenchantView.category = Inventory.FILTERFLAG_ENCHANTING_DISENCHANT
 
 views.enchantItemView.primaryColumn = craftNameColumn
-views.enchantItemView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, materialColumn, weightColumn, valueColumn, valueWeightColumn>
+views.enchantItemView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, materialColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn>
 views.enchantItemView.category = Inventory.FILTERFLAG_ENCHANTING_ITEM
 
 views.enchantEnchantmentView.primaryColumn = craftNameColumn
@@ -795,7 +795,7 @@ views.craftArmorView.columns = <equipColumn, iconColumn, craftNameColumn, subTyp
 views.craftArmorView.category = Inventory.FILTERFLAG_CUST_CRAFT_ARMOR
 
 views.alchemyView.primaryColumn = craftNameColumn
-views.alchemyView.columns = <equipColumn, iconColumn, craftNameColumn, alchWeightColumn, alchValueColumn, alchValueWeightColumn>
+views.alchemyView.columns = <equipColumn, iconColumn, craftNameColumn, alchWeightColumn, alchValueColumn, alchValueWeightColumn, tierColumn, skillColumn>
 
 
 ; LAYOUTS -------------------------------------------------------
