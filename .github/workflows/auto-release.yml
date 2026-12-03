@@ -310,8 +310,8 @@ jobs:
             echo "No previous changelog.json; will use scripts/changelog-seed.json until first changelog is published"
           fi
 
-      # Summary: commit description on -dev (else carry previous -dev Summary).
-      # Prod promote: last -dev Summary → production; Changes rolled up from -dev changelog.
+      # Summary: patch-notes.md ## Summary (else commit body; on promote, last -dev Summary).
+      # Prod promote: Changes rolled up from -dev changelog.
       - name: Build release notes
         id: notes
         run: |

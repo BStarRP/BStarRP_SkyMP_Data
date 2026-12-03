@@ -149,7 +149,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Novice"
+        "infoCastLevel": "Apprentice"
       }
     },
     {
@@ -161,7 +161,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Novice",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -174,7 +174,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Novice",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -267,7 +267,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Novice"
+        "infoCastLevel": "Apprentice"
       }
     },
     {
@@ -279,7 +279,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Novice",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -292,7 +292,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Novice",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -1992,7 +1992,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Adept"
+        "infoCastLevel": "Expert"
       }
     },
     {
@@ -2004,7 +2004,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -2017,7 +2017,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -2029,7 +2029,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Adept"
+        "infoCastLevel": "Expert"
       }
     },
     {
@@ -2041,7 +2041,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -2054,7 +2054,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -2362,7 +2362,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Adept"
+        "infoCastLevel": "Apprentice"
       }
     },
     {
@@ -2374,7 +2374,7 @@
         "weaponType": "OneHandSword"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Swords"
       }
     },
@@ -2387,7 +2387,7 @@
         "weaponType": "OneHandDagger"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Daggers"
       }
     },
@@ -2400,7 +2400,7 @@
         "weaponType": "OneHandAxe"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "War Axes"
       }
     },
@@ -2413,7 +2413,7 @@
         "weaponType": "OneHandMace"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Maces"
       }
     },
@@ -2426,7 +2426,7 @@
         "weaponType": "TwoHandSword"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Greatswords"
       }
     },
@@ -2465,7 +2465,7 @@
         "weaponType": "Staff"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Apprentice",
         "infoSchoolName": "Staves"
       }
     },
@@ -2554,7 +2554,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Bows"
       }
     },
@@ -2567,7 +2567,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Crossbows"
       }
     },
@@ -2669,7 +2669,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Bows"
       }
     },
@@ -2682,7 +2682,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Crossbows"
       }
     },
@@ -3425,7 +3425,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Expert",
+        "infoCastLevel": "Adept",
         "infoSchoolName": "Bows"
       }
     },
@@ -3438,7 +3438,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Expert",
+        "infoCastLevel": "Adept",
         "infoSchoolName": "Crossbows"
       }
     },
@@ -3537,7 +3537,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Master"
+        "infoCastLevel": "Expert"
       }
     },
     {
@@ -3549,7 +3549,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -3562,7 +3562,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -3574,7 +3574,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Master"
+        "infoCastLevel": "Expert"
       }
     },
     {
@@ -3586,7 +3586,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -3599,7 +3599,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -3611,7 +3611,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Master"
+        "infoCastLevel": "Expert"
       }
     },
     {
@@ -3623,7 +3623,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -3636,7 +3636,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -3952,7 +3952,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Master"
+        "infoCastLevel": "Expert"
       }
     },
     {
@@ -3964,7 +3964,7 @@
         "weaponType": "OneHandSword"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Swords"
       }
     },
@@ -3977,7 +3977,7 @@
         "weaponType": "OneHandDagger"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Daggers"
       }
     },
@@ -3990,7 +3990,7 @@
         "weaponType": "OneHandAxe"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "War Axes"
       }
     },
@@ -4003,7 +4003,7 @@
         "weaponType": "OneHandMace"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Maces"
       }
     },
@@ -4016,7 +4016,7 @@
         "weaponType": "TwoHandSword"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Greatswords"
       }
     },
@@ -4029,7 +4029,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Bows"
       }
     },
@@ -4042,7 +4042,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Crossbows"
       }
     },
@@ -4055,7 +4055,7 @@
         "weaponType": "Staff"
       },
       "assign": {
-        "infoCastLevel": "Master",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Staves"
       }
     },
@@ -4178,7 +4178,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Legendary"
+        "infoCastLevel": "Master"
       }
     },
     {
@@ -4190,7 +4190,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -4203,7 +4203,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -4252,7 +4252,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Legendary"
+        "infoCastLevel": "Master"
       }
     },
     {
@@ -4264,7 +4264,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -4277,7 +4277,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -4289,7 +4289,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Legendary"
+        "infoCastLevel": "Master"
       }
     },
     {
@@ -4301,7 +4301,7 @@
         "weightClass": "Light"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Light Armor"
       }
     },
@@ -4314,7 +4314,7 @@
         "weightClass": "Heavy"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Heavy Armor"
       }
     },
@@ -4667,7 +4667,7 @@
         ]
       },
       "assign": {
-        "infoCastLevel": "Legendary"
+        "infoCastLevel": "Master"
       }
     },
     {
@@ -4679,7 +4679,7 @@
         "weaponType": "OneHandSword"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Swords"
       }
     },
@@ -4692,7 +4692,7 @@
         "weaponType": "OneHandDagger"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Daggers"
       }
     },
@@ -4705,7 +4705,7 @@
         "weaponType": "OneHandAxe"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "War Axes"
       }
     },
@@ -4718,7 +4718,7 @@
         "weaponType": "OneHandMace"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Maces"
       }
     },
@@ -4731,7 +4731,7 @@
         "weaponType": "TwoHandSword"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Greatswords"
       }
     },
@@ -4744,7 +4744,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Bows"
       }
     },
@@ -4757,7 +4757,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Legendary",
+        "infoCastLevel": "Master",
         "infoSchoolName": "Crossbows"
       }
     },
@@ -4770,7 +4770,389 @@
         "weaponType": "Staff"
       },
       "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Staves"
+      }
+    },
+    {
+      "match": {
+        "formType": "Armor",
+        "keywords": [
+          "ArmorMaterialExpertLeather"
+        ]
+      },
+      "assign": {
+        "infoCastLevel": "Expert"
+      }
+    },
+    {
+      "match": {
+        "formType": "Armor",
+        "keywords": [
+          "ArmorMaterialExpertLeather"
+        ],
+        "weightClass": "Light"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Light Armor"
+      }
+    },
+    {
+      "match": {
+        "formType": "Armor",
+        "keywords": [
+          "ArmorMaterialExpertLeather"
+        ],
+        "weightClass": "Heavy"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Heavy Armor"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ]
+      },
+      "assign": {
+        "infoCastLevel": "Expert"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "OneHandSword"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Swords"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "OneHandDagger"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Daggers"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "OneHandAxe"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "War Axes"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "OneHandMace"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Maces"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "TwoHandSword"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Greatswords"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "Bow"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Bows"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "Crossbow"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Crossbows"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialNordic"
+        ],
+        "weaponType": "Staff"
+      },
+      "assign": {
+        "infoCastLevel": "Expert",
+        "infoSchoolName": "Staves"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ]
+      },
+      "assign": {
+        "infoCastLevel": "Legendary"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "OneHandSword"
+      },
+      "assign": {
         "infoCastLevel": "Legendary",
+        "infoSchoolName": "Swords"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "OneHandDagger"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "Daggers"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "OneHandAxe"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "War Axes"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "OneHandMace"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "Maces"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "TwoHandSword"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "Greatswords"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "Bow"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "Bows"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "Crossbow"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "Crossbows"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialDragonbone"
+        ],
+        "weaponType": "Staff"
+      },
+      "assign": {
+        "infoCastLevel": "Legendary",
+        "infoSchoolName": "Staves"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ]
+      },
+      "assign": {
+        "infoCastLevel": "Master"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "OneHandSword"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Swords"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "OneHandDagger"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Daggers"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "OneHandAxe"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "War Axes"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "OneHandMace"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Maces"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "TwoHandSword"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Greatswords"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "Bow"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Bows"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "Crossbow"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
+        "infoSchoolName": "Crossbows"
+      }
+    },
+    {
+      "match": {
+        "formType": "Weapon",
+        "keywords": [
+          "WeapMaterialStalhrim"
+        ],
+        "weaponType": "Staff"
+      },
+      "assign": {
+        "infoCastLevel": "Master",
         "infoSchoolName": "Staves"
       }
     }

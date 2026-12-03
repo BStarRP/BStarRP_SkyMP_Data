@@ -1,14 +1,18 @@
 # Patch notes
 
-## Summary
-This patch is filled with several improvements, this should make life alot better here in Mereth, especially for crafters, I rebalanced 7k armors/weapons and recipes! Along with a new system for worship!  There have been shrines/altars placed all throughout Skyrim, about 54 some gods/daedric princes can be worshiped for power, but keep in mind, some come with a price!
+** Summary **
+Follow-up improvements!  The whole tabs/bars was removed and replaced with a simpler system for making jewelery!
 
 ## Changes
-- Fixed going down as a werewolf or vampire lord so you return to your own body and sit wounded.
-- Fixed a beast's bite so a corpse offers Eat, and the feed plays for you and for everyone watching.
-- Fixed Sheogorath so a health price lowers your maximum once. Sprinting no longer strikes that cost again and again.
-- Fixed drowning so your breath returns the moment your head clears the water. A swim at the surface, or standing on a boat, no longer pulls you under.
-- Fixed drowning so you hear the gasp as the water takes your health.
-- Fixed Windhelm so walking in no longer opens a stack of quests. The city stays as you find it.
-- Fixed the forge list so it stays smooth while you browse what to make.
-- Fixed the game master menu so delete and disable take the person or object you chose.
+- Fixed shots that lost their flight, so an arrow finds its mark again.
+- Fixed the mill so a sea salt rock grinds into salt.
+- Fixed smithing so a piece made from another metal no longer demands ebony.
+- Updated a worn material so it opens at the same level as forging it. Stalhrim opens at 99 and shows Master, for a blade and a bow, and daedric and dragon open at 100.
+- Fixed the forge and a container so server hooks in before a craft/take for more efficient syncing
+- Fixed the forge so iron armor shows up once.
+- Added melting for metal weapons and armor, so a piece you carry can return to the metal it came from.
+- Reworked bows and arrows into carpentry, so the work sits with the wood and a metal bow still brings its metal along.
+- Reworked jewelry so every metal is cut into shanks, glass stays a bauble, and bone stays bits. An ingot cuts into fewer shanks than it takes to melt them back, and the old bars and tabs are gone.
+- Updated a finished jewel so a small piece asks for less of its metal than a necklace, and a crown asks for more. Melting it hands back a little of the finest metal in the piece, and the gems stay where you set them.
+- Added a way off a contract once someone has taken it. Walk away, or take your own posting down, and the town remembers who backed out.
+- Fixed promised work left unpaid so it comes off the board on its own.

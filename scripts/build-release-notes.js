@@ -2,14 +2,15 @@
  * Build release-notes.md for GitHub / Discord / manifest.
  *
  * Summary rules:
- *   - Dev / direct prod: commit description (full body, all paragraphs) writes
- *     the Summary. Subject is never used. No body ⇒ no Summary (do not repeat
- *     the previous release's Summary).
- *   - If the resolved Summary text matches the previous update's Summary, omit
- *     it and ship without a Summary section.
- *   - Prod promote (dev→main merge): last -dev Summary goes to production when
- *     it differs from the last prod Summary (Changes still roll up / organize
- *     from all -dev entries since last prod).
+ *   - patch-notes.md `## Summary` (or `**Summary**`) is the player-facing
+ *     Summary. That is what GitHub and the prod Discord post use.
+ *   - If the file has no Summary section, fall back to the commit description
+ *     (full body; subject is never used). On a prod promote with neither,
+ *     use the last -dev Summary.
+ *   - No Summary text ⇒ omit the section. Do not repeat the previous release.
+ *   - If the resolved Summary matches the previous update's Summary, omit it.
+ *   - Prod promote still rolls up / organizes Changes from -dev entries since
+ *     last prod.
  *
  * Changes:
  *   - Dev: flat list (no category headings / sorting).
@@ -68,13 +69,17 @@ function compareXYZ(a, b) {
   return pa.patch - pb.patch;
 }
 
+/** `## Summary` (how patch-notes.md is written) or `**Summary**` (shipped notes). */
+const SUMMARY_BLOCK_RE =
+  /(?:^|\n)(?:##\s*Summary|\*\*Summary\*\*)[ \t]*\r?\n+([\s\S]*?)(?=\n##\s|\n#\s|\n\*\*(?:Summary|Changes)\*\*|$)/i;
+
 /** Split patch-notes.md into { summary, changesBody, raw }. */
 function parsePatchNotesFile(text) {
   const raw = stripDuplicateVersion(String(text || '').trim());
   if (!raw) return { summary: '', changesBody: '', bullets: [], raw: '' };
 
   let summary = '';
-  const summaryMatch = raw.match(/\*\*Summary\*\*\s*\n+([\s\S]*?)(?=\n##\s|\n#\s|$)/i);
+  const summaryMatch = raw.match(SUMMARY_BLOCK_RE);
   if (summaryMatch) {
     summary = summaryMatch[1].trim();
   }
@@ -85,9 +90,7 @@ function parsePatchNotesFile(text) {
     changesBody = changesMatch[1].trim();
   } else {
     // No ## Changes heading — treat non-summary body as changes
-    changesBody = raw
-      .replace(/\*\*Summary\*\*\s*\n+[\s\S]*?(?=\n##\s|\n#\s|$)/i, '')
-      .trim();
+    changesBody = raw.replace(SUMMARY_BLOCK_RE, '').trim();
   }
 
   const bullets = extractBullets(changesBody);
@@ -327,9 +330,9 @@ function getSummaryFromChangelogVersion(changelog, version) {
 
 /**
  * Resolve Summary:
- *   1) commit description (when provided / preferred)
+ *   1) patch-notes.md ## Summary / **Summary**
  *   2) on promote: last -dev Summary from changelog
- *   3) patch-notes.md **Summary** (legacy fallback)
+ *   3) commit description (body only)
  * Does not reuse the previous update's Summary for ordinary releases.
  */
 function resolveSummary(opts) {
@@ -341,21 +344,17 @@ function resolveSummary(opts) {
     preferCarried = false
   } = opts;
 
-  if (preferCarried) {
-    if (carriedSummary) {
-      return {
-        summary: normalizeSummary(carriedSummary),
-        source: `carried from ${carriedVersion || 'previous release'}`
-      };
-    }
-    if (commitSummary) {
-      return { summary: normalizeSummary(commitSummary), source: 'commit description' };
-    }
-  } else if (commitSummary) {
-    return { summary: normalizeSummary(commitSummary), source: 'commit description' };
-  }
   if (fileSummary) {
     return { summary: normalizeSummary(fileSummary), source: 'patch-notes.md' };
+  }
+  if (preferCarried && carriedSummary) {
+    return {
+      summary: normalizeSummary(carriedSummary),
+      source: `carried from ${carriedVersion || 'previous release'}`
+    };
+  }
+  if (commitSummary) {
+    return { summary: normalizeSummary(commitSummary), source: 'commit description' };
   }
   return { summary: '', source: 'empty' };
 }
@@ -462,7 +461,7 @@ if (CHANNEL === 'prod' && PROMOTED) {
   }
 } else if (CHANNEL === 'prod') {
   mode = 'prod-organize';
-  // Direct prod push (no -dev promote): organize Changes; Summary from commit description only
+  // Direct prod push (no -dev promote): organize Changes; Summary from patch-notes.md
   if (!parsedFile.bullets.length) {
     console.warn(
       'Warning: patch-notes.md has no ## Changes bullets for',
@@ -487,7 +486,7 @@ if (CHANNEL === 'prod' && PROMOTED) {
   }
 } else {
   mode = 'dev-flat';
-  // Dev: flat Changes; Summary from commit description only (never repeat previous)
+  // Dev: flat Changes; Summary from patch-notes.md (never repeat previous)
   if (!parsedFile.bullets.length) {
     console.warn(
       'Warning: patch-notes.md has no ## Changes bullets for',
