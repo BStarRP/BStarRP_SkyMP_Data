@@ -1199,6 +1199,43 @@
       "match": {
         "formType": "Armor",
         "keywords": [
+          "WAF_DLC2ArmorMaterialBonemoldImproved"
+        ]
+      },
+      "assign": {
+        "infoCastLevel": "Adept"
+      }
+    },
+    {
+      "match": {
+        "formType": "Armor",
+        "keywords": [
+          "WAF_DLC2ArmorMaterialBonemoldImproved"
+        ],
+        "weightClass": "Light"
+      },
+      "assign": {
+        "infoCastLevel": "Adept",
+        "infoSchoolName": "Light Armor"
+      }
+    },
+    {
+      "match": {
+        "formType": "Armor",
+        "keywords": [
+          "WAF_DLC2ArmorMaterialBonemoldImproved"
+        ],
+        "weightClass": "Heavy"
+      },
+      "assign": {
+        "infoCastLevel": "Adept",
+        "infoSchoolName": "Heavy Armor"
+      }
+    },
+    {
+      "match": {
+        "formType": "Armor",
+        "keywords": [
           "IAKMaterialSteel"
         ]
       },
@@ -2669,7 +2706,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Expert",
+        "infoCastLevel": "Adept",
         "infoSchoolName": "Bows"
       }
     },
@@ -2682,7 +2719,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Expert",
+        "infoCastLevel": "Adept",
         "infoSchoolName": "Crossbows"
       }
     },
@@ -3425,7 +3462,7 @@
         "weaponType": "Bow"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Bows"
       }
     },
@@ -3438,7 +3475,7 @@
         "weaponType": "Crossbow"
       },
       "assign": {
-        "infoCastLevel": "Adept",
+        "infoCastLevel": "Expert",
         "infoSchoolName": "Crossbows"
       }
     },
