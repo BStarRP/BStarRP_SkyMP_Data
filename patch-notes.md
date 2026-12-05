@@ -1,6 +1,20 @@
 # Patch notes
 
 ## Changes
+- Fixed swimming so a head above the water lets you breathe. A dive still takes your breath, and it washes the road off you.
+- Fixed potions so a sip lasts the time written on the bottle.
+- Updated a fighting draught so the strength holds for five minutes.
+- Updated endurance drinks so the craft's ease holds for ten minutes.
+- Updated a meal so the bite holds for ten minutes.
+- Updated mead, wine, and ale so the cheer holds for eight minutes.
+- Updated skooma so every high holds for eight minutes, from a street vial through Redwater and Balmora Blue.
+- Added a potion that makes a spell hit harder, waiting in the alchemy lab.
+- Fixed elven bows so an Adept archer's shot lands, and orcish bows so they wait for an Expert.
+- Updated Duke's Sword, Fleur De Lys, the Noble Claymore, the Housecarl's greatsword, and Duke's longsword so they sit with the master blades and hit like them.
+- Updated the knight's broadsword and the knight's claymore so they sit with the expert blades and hit like them.
+- Fixed the Falkreath Crown so an armorsmith can mend the circlet.
+- Fixed doors and chests so claiming a home or a shop no longer locks them. A lock appears when someone places one.
+- Improved the admin object page so a door, a chest, or a counter shows the home or shop it belongs to.
 - Added Weapon Damage and Haste to the alchemy lab, brewed from herbs that strike and herbs that dart.
 - Reworked endurance drinks so they ease the energy of that craft. A drink of Travel still quickens your step.
 - Improved bows and crossbows so Agility and Dual Flurry quicken the draw.
