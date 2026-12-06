@@ -1,28 +1,38 @@
 # Patch notes
 
 ## Changes
-- Added a field of sea salt in a new area.
-- Added malachite vein and stalhrim veins in a special place, ebony still banned
-- Added a one-cast power at the Beast, Earth, Sun, Tree, Water, and Wind stones. Beast summons a werebear for 60 seconds. Earth ignores 80% of physical damage for 30 seconds. Sun is a fiery explosion: 100 points out to 100 feet, 75 out to 65, and 50 out to 25. Tree cuts spell cost by 75% for 60 seconds. Water heals everyone within 15 feet for 200, and you for another 200. Wind is a frost storm of 20 for 10 seconds. One of these six at a time. A Guardian stone you already hold stays. After the cast, touch the stone again.
-- Added a control cube in a chest in a Dwemer hall. The chest is empty for 5 minutes, the hall stays sealed for 30 minutes, and the cube then leaves bags and returns to the chest.
-- Added a black book on the reading-room pedestal, and the door into that room stands open.
-- Updated ruby, emerald, sapphire, and amethyst veins so they require Mining 40. A vein lasts 6 to 10 swings and gives that cut gem.
-- Added an unenchanted staff for Alteration, Conjuration, Destruction, Illusion, and Restoration at the carpentry bench. Each one takes Adept Carpentry, one Sanded Plank, and two filled grand soul gems.
-- Fixed the Tel Mithryn staff table so a finished staff stays in your bag.
-- Added the staff table's requirement. You need the spell learned, and Enchanting at that spell's rank. A novice enchanter who knows Flames can make the novice flame staff. A master Destruction staff needs Master Enchanting and that master spell.
-- Updated Claws to 12 damage, up from 6.
-- Fixed Claws so an enchanter accepts them. The forge, the grindstone, and the smelter wait for steel.
-- Reworked matching potions and enchants so a second one of the same effect adds less. One stays the number written on it. Two equal 40s become about 57, and a 40 with a 15 becomes about 43. A 40% travel potion with a 15% speed enchant is about 43% faster, down from 61%. A lone speed enchant keeps its written percent, up from a 15% ceiling. A spell keeps the magnitude written on it, including one at 200%.
-- Added a note on the Worship screen. Each devotion mark adds 20% to the shrine blessing, and five marks is the full blessing. A Daedric boon grows the same way.
-- Added worship ranks you can wear in front of your name. Following a god opens Worshipper of that god, and full favor also opens Devotee of that god.
-- Updated glacial armor so both weights craft and wear at Armorsmithing 90. A light cuirass is 44 and a he Carry weight still adds every pound.avy cuirass is 45. A helmet is half of that, and hands and boots are a third.
-- Updated stalhrim so it forges and wears at Armorsmithing 99 with ebony. A light cuirass is 46 and a heavy cuirass is 48.
-- Updated glass armor so it crafts and wears at Armorsmithing 80. A cuirass is 42.
-- Updated ebony armor so a heavy cuirass is 46 and a light cuirass is 44, both at Armorsmithing 99.
-- Updated dragonplate and daedric armor so a cuirass is 50, and dragonscale so a cuirass is 48. All three craft and wear at 100 (Legendary).
-- Updated daedric and dragonbone bows to 24 damage, up from 22. The Nightingale bow and the dragonsteel bow are 24 as well.
-- Updated stalhrim weapons to the master hits. A dagger is 12, a sword is 15, a war axe is 16, a mace is 17, a greatsword is 24, a battleaxe is 25, and a warhammer is 27. The bow stays 22.
-- Updated mining and smelting so each metal opens at one level. Iron is 1, copper is 10, steel is 20, silver is 25, dwarven metal is 30, gold and orichalcum are 40, moonstone is 50, quicksilver is 60, malachite is 80, glacial crystal is 90, and ebony and stalhrim are 99. Melting a glacial piece asks for smelting 90. Wearing those materials open at the same level for skills.
-- Returned all the fortify potion effects, re-balanced them properly
-- Updated and fixed several broken items and recipes.
-- Opened up a new area of the world!
+- Fixed colored aprons and the other hold clothes so each piece shows its own cloth again.
+- Updated Tribunal armor so the one-ingot pieces require the Tribunal Writ of Crafting. The Dunmer writ opens them too.
+- Added the Stalhrim Ingot. The smelter takes 3 Stalhrim ore and 1 Charcoal Coke at Smelting 99, and the bar weighs 4. Forge and temper recipes spend that ingot.
+- Updated the Ebony Ingot so it takes 3 ebony ore, up from 2, and 1 Charcoal Coke. It still requires Smelting 99.
+- Updated bonemold and chitin so they craft with netch leather again. A piece takes 1 and a cuirass takes 2.
+- Fixed creature armor that is not meant to be worn so it no longer drops.
+- Fixed Malacath so you can pray at the cairn outside the longhouse in Largashbur, Dushnikh Yal, Narzulbur, and Mor Khazgur, and at the statue in Fallowstone Cave.
+- Fixed the Shrine of Azura south of Winterhold so you can pray at the statue.
+- Fixed Meridia so you can pray at the altar in front of her statue.
+- Fixed a door that just appeared so you can use it.
+- Fixed a renamed item so the card keeps the name you gave it.
+- Fixed emotes that need a lead-in so that lead-in plays before the clip.
+- Updated the alchemy lab so each fortify keeps its own name.
+- Updated skooma so street skooma is the first brew. Balmora Blue, Redwater Skooma, and Double-Distilled Skooma are the second.
+- Updated Kyne's Swiftness so it uses the haste color.
+- Fixed quest workers and townsfolk so they stay unloaded outside a dungeon. Animals and hostile creatures still appear.
+- Updated Apocrypha so the rooms fight at level 100. Health is about 292 times a roadside creature, and damage is about 9.7 times.
+- Fixed black books so only a Devotee of Hermaeus Mora can open one. People within 1200 who already finished the earlier books come along. A skipped room kills you. Each finished book adds 10% magic resist and 10% damage against daedra. The plane stops at 14%, then 29, 43, 57, 71, 86, and 100. At 100% the plane cannot take you.
+- Fixed a shrine blessing so it keeps the devotion you had after you log back in.
+- Updated the Blessing of Sai so the next craft that would fail still finishes.
+- Fixed worship gifts that change energy so the percent on the blessing is the percent you get. Talos and Self Love are 20% more regen. Twilight's Weight is 20% less.
+- Fixed Sanguine so a reveler stays sober, work spends 10% less energy, and hunger and thirst fall 30% faster while the price is paid.
+- Updated improved bonemold so it crafts and wears at Armorsmithing 40, down from 60.
+- Updated Fortify Sneak so a hidden character fades further. A 25% elixir takes a Novice from about 70% visible to about 52%, and you stay a faint outline.
+- Updated Fortify Harvest so the percent is the chance of one extra piece. Mining, woodcutting, fishing, hunting, and salt use that same chance. A 25% elixir is a 25% chance of one more.
+- Updated Fortify Leash so a feed or a pat grants more trust. A novice feed of 14 at 25% lands on 17 or 18.
+- Updated Fortify Song so you are heard farther. At 25% the hall is 2500, up from 2000, and a duet partner is 1500, up from 1200.
+- Updated Fortify Pickpocket so the steal chance rises and still stops at 90% against an NPC and 75% against a player. A 40% steal at 25% becomes 50%.
+- Updated Fortify First Aid so a bandage or a potion can heal more. One point of healing at 25% becomes two, one time in four.
+- Updated Fortify Alchemy so a brewed potion is stronger by that percent. Fortify Enchanting does the same for the enchant you lay.
+- Updated Fortify Blood so vampire drain, hemomancy, and the stage powers hit harder by that percent.
+- Updated Fortify Moon so beast claws hit harder by that percent.
+- Improved the Worship screen so a prince's Price is what you pay while you worship, and leaving keeps that price as a curse for three days. The Sacrifice lasts only while the devotee power is up. Sheogorath's curse is a rolled cost for those three days, and his boon names its own smaller cost.
+- Updated the Arcane Blacksmith's Apron to use the new fortify smithing rework
+- Fixed Destruction spells so a hit while you still have poise only chips that bar. A hit on an empty bar staggers once, then the bar is full again.
