@@ -1,44 +1,28 @@
 # Patch notes
 
 ## Changes
-- Fixed swimming so a head above the water lets you breathe. A dive still takes your breath, and it washes the road off you.
-- Fixed potions so a sip lasts the time written on the bottle.
-- Updated a fighting draught so the strength holds for five minutes.
-- Updated endurance drinks so the craft's ease holds for ten minutes.
-- Updated a meal so the bite holds for ten minutes.
-- Updated mead, wine, and ale so the cheer holds for eight minutes.
-- Updated skooma so every high holds for eight minutes, from a street vial through Redwater and Balmora Blue.
-- Added a potion that makes a spell hit harder, waiting in the alchemy lab.
-- Fixed elven bows so an Adept archer's shot lands, and orcish bows so they wait for an Expert.
-- Updated Duke's Sword, Fleur De Lys, the Noble Claymore, the Housecarl's greatsword, and Duke's longsword so they sit with the master blades and hit like them.
-- Updated the knight's broadsword and the knight's claymore so they sit with the expert blades and hit like them.
-- Fixed the Falkreath Crown so an armorsmith can mend the circlet.
-- Fixed doors and chests so claiming a home or a shop no longer locks them. A lock appears when someone places one.
-- Improved the admin object page so a door, a chest, or a counter shows the home or shop it belongs to.
-- Added Weapon Damage and Haste to the alchemy lab, brewed from herbs that strike and herbs that dart.
-- Reworked endurance drinks so they ease the energy of that craft. A drink of Travel still quickens your step.
-- Improved bows and crossbows so Agility and Dual Flurry quicken the draw.
-- Improved the clothes of the bar, the carpenter, and the alchemist so wearing them teaches that craft faster.
-- Fixed Khajiiti weapons so each one shows its own shape when you open your bag.
-- Fixed Acrobatics so a roof and a short drop leave you standing. A real cliff can still put you down.
-- Fixed Shroud so the spell keeps you through a jump the moment it lands.
-- Improved Heavy Armor and Light Armor so a matched suit still grants the most protection, and mixing pieces of a similar grade still grants a share. A suit split down the middle stays plain.
-- Updated weapon and armor repair so mending spends one of the finest metal in the make. Melting that piece returns the same one.
-- Updated Duke's Longsword and the Silver Emerald greatsword so both sit with the master blades and hit like them.
-- Fixed the smelter so tantos, the Eastern Dwemer war axe, and the silver blades melt down again.
-- Updated the Noble Sword so it sits with the expert blades and hits like one.
-- Fixed practice bolts so they count as bolts.
-- Improved crafted weapons and armor so each piece hits like the metal it is made from, and a later unlock of that metal hits a little harder.
-- Updated Khajiit neck rings and scale mantles so they are worked at the jeweler.
-- Updated shrine blessings so the gift holds for eight hours, and you keep that god until it fades. You can still pray.
-- Reworked worship so they more balacned and also so each god's blessing, the gift that follows you, and the devotee's power stand apart. Dibella still favors beauty, and Sai still smiles on a craft, a purse, and a run of luck.
-- Fixed doors so walking into a cave or an inn takes you through instead of freezing you in the fade.
-- Fixed caves so the entrance and the rooms inside come back after you have been away.
-- Fixed drowning so the coast and a dry cave passage leave you standing. A real dive still runs you out of breath, and water breathing still keeps you alive.
-- Updated jewelry repair so mending a ring, a necklace, or a circlet spends a shank of its metal. Forging the piece still takes the fuller share of that metal.
-- Updated the smelter so jewelry melts into a shank of its finest metal.
-- Updated Moon Monk robes so the writ opens every robe, and mending one spends the robe you already own.
-- Fixed the An-Xileel war bow and arrows so an Argonian finds them on the carpenter's bench again. The writ opens them too.
-- Fixed weapon and armor weight, so a tempered elven bow shows the weight it actually has.
-- Added new entry level recipes for skooma, different types and spread across a few professions
-- Fixed an issue with invalid weights and damage on bows / arrows
+- Added a field of sea salt in a new area.
+- Added malachite vein and stalhrim veins in a special place, ebony still banned
+- Added a one-cast power at the Beast, Earth, Sun, Tree, Water, and Wind stones. Beast summons a werebear for 60 seconds. Earth ignores 80% of physical damage for 30 seconds. Sun is a fiery explosion: 100 points out to 100 feet, 75 out to 65, and 50 out to 25. Tree cuts spell cost by 75% for 60 seconds. Water heals everyone within 15 feet for 200, and you for another 200. Wind is a frost storm of 20 for 10 seconds. One of these six at a time. A Guardian stone you already hold stays. After the cast, touch the stone again.
+- Added a control cube in a chest in a Dwemer hall. The chest is empty for 5 minutes, the hall stays sealed for 30 minutes, and the cube then leaves bags and returns to the chest.
+- Added a black book on the reading-room pedestal, and the door into that room stands open.
+- Updated ruby, emerald, sapphire, and amethyst veins so they require Mining 40. A vein lasts 6 to 10 swings and gives that cut gem.
+- Added an unenchanted staff for Alteration, Conjuration, Destruction, Illusion, and Restoration at the carpentry bench. Each one takes Adept Carpentry, one Sanded Plank, and two filled grand soul gems.
+- Fixed the Tel Mithryn staff table so a finished staff stays in your bag.
+- Added the staff table's requirement. You need the spell learned, and Enchanting at that spell's rank. A novice enchanter who knows Flames can make the novice flame staff. A master Destruction staff needs Master Enchanting and that master spell.
+- Updated Claws to 12 damage, up from 6.
+- Fixed Claws so an enchanter accepts them. The forge, the grindstone, and the smelter wait for steel.
+- Reworked matching potions and enchants so a second one of the same effect adds less. One stays the number written on it. Two equal 40s become about 57, and a 40 with a 15 becomes about 43. A 40% travel potion with a 15% speed enchant is about 43% faster, down from 61%. A lone speed enchant keeps its written percent, up from a 15% ceiling. A spell keeps the magnitude written on it, including one at 200%.
+- Added a note on the Worship screen. Each devotion mark adds 20% to the shrine blessing, and five marks is the full blessing. A Daedric boon grows the same way.
+- Added worship ranks you can wear in front of your name. Following a god opens Worshipper of that god, and full favor also opens Devotee of that god.
+- Updated glacial armor so both weights craft and wear at Armorsmithing 90. A light cuirass is 44 and a he Carry weight still adds every pound.avy cuirass is 45. A helmet is half of that, and hands and boots are a third.
+- Updated stalhrim so it forges and wears at Armorsmithing 99 with ebony. A light cuirass is 46 and a heavy cuirass is 48.
+- Updated glass armor so it crafts and wears at Armorsmithing 80. A cuirass is 42.
+- Updated ebony armor so a heavy cuirass is 46 and a light cuirass is 44, both at Armorsmithing 99.
+- Updated dragonplate and daedric armor so a cuirass is 50, and dragonscale so a cuirass is 48. All three craft and wear at 100 (Legendary).
+- Updated daedric and dragonbone bows to 24 damage, up from 22. The Nightingale bow and the dragonsteel bow are 24 as well.
+- Updated stalhrim weapons to the master hits. A dagger is 12, a sword is 15, a war axe is 16, a mace is 17, a greatsword is 24, a battleaxe is 25, and a warhammer is 27. The bow stays 22.
+- Updated mining and smelting so each metal opens at one level. Iron is 1, copper is 10, steel is 20, silver is 25, dwarven metal is 30, gold and orichalcum are 40, moonstone is 50, quicksilver is 60, malachite is 80, glacial crystal is 90, and ebony and stalhrim are 99. Melting a glacial piece asks for smelting 90. Wearing those materials open at the same level for skills.
+- Returned all the fortify potion effects, re-balanced them properly
+- Updated and fixed several broken items and recipes.
+- Opened up a new area of the world!
