@@ -1,38 +1,11 @@
 # Patch notes
 
+## Summary
+We spent alot of time going through feedbacks, suggestions, bug reports, to try to get everything right and in a better place.
+
+In the last month we had re-oganized all of our ESP's so more mod devs can help work, plus re-organized and balanced over 7k items, this was a huge undertaking but house keeping that needed to be done. 
+
+Hopefully this patch will resolve and bring things together!
+
 ## Changes
-- Fixed colored aprons and the other hold clothes so each piece shows its own cloth again.
-- Updated Tribunal armor so the one-ingot pieces require the Tribunal Writ of Crafting. The Dunmer writ opens them too.
-- Added the Stalhrim Ingot. The smelter takes 3 Stalhrim ore and 1 Charcoal Coke at Smelting 99, and the bar weighs 4. Forge and temper recipes spend that ingot.
-- Updated the Ebony Ingot so it takes 3 ebony ore, up from 2, and 1 Charcoal Coke. It still requires Smelting 99.
-- Updated bonemold and chitin so they craft with netch leather again. A piece takes 1 and a cuirass takes 2.
-- Fixed creature armor that is not meant to be worn so it no longer drops.
-- Fixed Malacath so you can pray at the cairn outside the longhouse in Largashbur, Dushnikh Yal, Narzulbur, and Mor Khazgur, and at the statue in Fallowstone Cave.
-- Fixed the Shrine of Azura south of Winterhold so you can pray at the statue.
-- Fixed Meridia so you can pray at the altar in front of her statue.
-- Fixed a door that just appeared so you can use it.
-- Fixed a renamed item so the card keeps the name you gave it.
-- Fixed emotes that need a lead-in so that lead-in plays before the clip.
-- Updated the alchemy lab so each fortify keeps its own name.
-- Updated skooma so street skooma is the first brew. Balmora Blue, Redwater Skooma, and Double-Distilled Skooma are the second.
-- Updated Kyne's Swiftness so it uses the haste color.
-- Fixed quest workers and townsfolk so they stay unloaded outside a dungeon. Animals and hostile creatures still appear.
-- Updated Apocrypha so the rooms fight at level 100. Health is about 292 times a roadside creature, and damage is about 9.7 times.
-- Fixed black books so only a Devotee of Hermaeus Mora can open one. People within 1200 who already finished the earlier books come along. A skipped room kills you. Each finished book adds 10% magic resist and 10% damage against daedra. The plane stops at 14%, then 29, 43, 57, 71, 86, and 100. At 100% the plane cannot take you.
-- Fixed a shrine blessing so it keeps the devotion you had after you log back in.
-- Updated the Blessing of Sai so the next craft that would fail still finishes.
-- Fixed worship gifts that change energy so the percent on the blessing is the percent you get. Talos and Self Love are 20% more regen. Twilight's Weight is 20% less.
-- Fixed Sanguine so a reveler stays sober, work spends 10% less energy, and hunger and thirst fall 30% faster while the price is paid.
-- Updated improved bonemold so it crafts and wears at Armorsmithing 40, down from 60.
-- Updated Fortify Sneak so a hidden character fades further. A 25% elixir takes a Novice from about 70% visible to about 52%, and you stay a faint outline.
-- Updated Fortify Harvest so the percent is the chance of one extra piece. Mining, woodcutting, fishing, hunting, and salt use that same chance. A 25% elixir is a 25% chance of one more.
-- Updated Fortify Leash so a feed or a pat grants more trust. A novice feed of 14 at 25% lands on 17 or 18.
-- Updated Fortify Song so you are heard farther. At 25% the hall is 2500, up from 2000, and a duet partner is 1500, up from 1200.
-- Updated Fortify Pickpocket so the steal chance rises and still stops at 90% against an NPC and 75% against a player. A 40% steal at 25% becomes 50%.
-- Updated Fortify First Aid so a bandage or a potion can heal more. One point of healing at 25% becomes two, one time in four.
-- Updated Fortify Alchemy so a brewed potion is stronger by that percent. Fortify Enchanting does the same for the enchant you lay.
-- Updated Fortify Blood so vampire drain, hemomancy, and the stage powers hit harder by that percent.
-- Updated Fortify Moon so beast claws hit harder by that percent.
-- Improved the Worship screen so a prince's Price is what you pay while you worship, and leaving keeps that price as a curse for three days. The Sacrifice lasts only while the devotee power is up. Sheogorath's curse is a rolled cost for those three days, and his boon names its own smaller cost.
-- Updated the Arcane Blacksmith's Apron to use the new fortify smithing rework
-- Fixed Destruction spells so a hit while you still have poise only chips that bar. A hit on an empty bar staggers once, then the bar is full again.
+- Opened up a plane for the right worshipers.
