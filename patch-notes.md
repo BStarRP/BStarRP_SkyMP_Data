@@ -1,42 +1,66 @@
 # Patch notes
 
-## Summary
-We spent alot of time going through feedbacks, suggestions, bug reports, to try to get everything right and in a better place.
-
-In the last month we had re-oganized all of our ESP's so more mod devs can help work, plus re-organized and balanced over 7k items, this was a huge undertaking but house keeping that needed to be done. 
-
-Hopefully this patch will resolve and bring things together!
-
-Oh yea, I opened Solstheim! enjoy =)
-
-Malachite/Stahlrim no longer banned, happy hunting...
-
-I appreciate this community and everyone in it, I do my best to include everyones voice and concerns patch to patch!  Thank you for this opportunity.
-
 ## Changes
-- Fixed Tribunal robes so a Dunmer needs the Tribunal Writ of Crafting. The Dunmer writ opens the other Dunmer clothes. Bonemold and chitin stay on the Dunmer writ.
-- Fixed the Stalhrim Shield, Miraak's masks, Deathbrand armor, and the other Dragonborn pieces whose names showed as a couple of characters.
-- Fixed the descriptions on Deathbrand armor, Miraak's masks, the silver swords, and the enhanced crossbow.
-- Fixed a disabled book so it stays hidden until you are meant to read it.
-- Fixed Nchardak so a dungeon reset puts the control cubes and the water back.
-- Fixed Miraak so he stays out of the Nchardak reading room and appears at the Apocrypha summit when you reach him.
-- Fixed Mora's resistance so it drops when you leave Apocrypha.
-- Fixed a skill's rank and its tier notice so they follow the level you have, including a boost.
-- Fixed the skills menu so Interest, Total XP, and Memory sit in the title bar.
-- Fixed Meeko's shack so the door is the right one.
-- Fixed Stonehill's interior door so it is the right one.
-- Fixed the captain's quarters.
-- Removed the Talos statues and shrines in Windhelm.
-- Added the apiary that was asked for, and fixed the lumber mill along with a couple of spots in the terrain.
-- Swapped a Dibella shrine and a Talos shrine for Reclamation shrines, for the steward.
-- Fixed a collision problem in Windhelm's Stone Quarter.
-- Added a chest at the crabber shack.
-- Removed the Tall Mast Tavern sign.
-- Removed the trees people had asked to take down.
-- Cleared the ground in front of the Tall Mast Tavern, so the road marks the place now that the sign is gone.
-- Added a harvestable beehive, so a town can place more hives.
-- Added the apiary that was asked for at March's End.
-- Fixed the unnamed Nordic tomb near Morthal, and set it aside as a place to prepare a funeral.
-- Updated Whiterun from their ticket.
-- Updated Solitude from their ticket.
-- Updated the Thalmor Embassy.
+- Reworked experience gain from some vampirism spells
+- Reworked Boethiah's worship powers.
+- Reworked Mephala's worship powers.
+- Added a mind ward for followers of Sheogorath, Vaermina, and Molag Bal so a charm, Calm, Fear, or Frenzy does not take them, while paralyze, stagger, and silence still land.
+- Added Aedras Gaze spell, to detect daedric influence on others, 1 cast 24/hour, given to specific groups.  
+- Fixed an issue where a repair or temper asked for the wrong skill level, so it now asks for the same level as the material it mends.
+- Removed the city writ from repair, temper, and improve, including the Falkreath Blade and Tribunal pieces, while crafting still asks for the writ.
+- Reworked a repair so it spends one of the finest metal in that piece's forge recipe, or the cloth, leather, or pelt when the forge uses no metal.
+- Fixed an issue where heavy guard and Khajiit plate, and their weapons, asked for leatherworking, so the plate uses armoursmithing and the weapons use weaponsmithing, while the light hide stays leatherworking.
+- Fixed fur, expert leather, and Morag Tong armor so they use leatherworking.
+- Added skyforge weapons that where blocked behind quests
+- Added all-maker worship, reworked stones at skaal village and how they uniquely interact with all-maker worship.
+- Updated Solstheim so the world scales a bit tougher and less forgiving.
+- Removed unique artifacts from being picked up in solstheim (considering making all unique npc's one time deaths)
+- Removed Ahzidal and reburried Koldbjorn barrow to match our lore, plus removed the excavation items!
+- Death in apocrytha is permanent (roleplay opportuunitys may exist if people present them, still a long ways before anyone will step foot there)
+- Updated inventory window to show the level an item can be used.
+- Updated inventory container window to also show durability/lvl/skill!
+- Added a buff to Solstheim, now gives an experience bonus to the Dunmar (maybe skaal later)
+- Fixed an issue where a wild beehive refilled every time it was opened, so an emptied hive waits 30 minutes before it stocks again.
+- Fixed an issue with door bind'ids breaking them or locks.
+- Fixed an issue where the smelter left an unworn piece in the bag, so it now melts an unworn copy and a worn piece stays.
+- Fixed an issue where a scene post never reached the scene log when chat was busy, so the scene is posted.
+- Fixed an issue where a piece that crafts above its material showed the lower tier, so the forge and the bag now show the higher tier, while a recipe below the material still shows the material.
+- Fixed an issue where Mark and Recall did nothing, so Mark now saves where you stand, a new Mark replaces the last, and Recall returns you there.
+- Added Group Recall, an Expert Conjuration spell that returns you and any living group member in the same cell within 1200 to your mark, while someone farther, in another cell, or dead stays.
+- Updated Recall to 1000 magicka and Group Recall to 1800, and Expert Conjuration still halves that cost.
+- Added the Mark, Recall, and Group Recall tomes to rare dungeon loot.
+- Reworked dirt so walking and riding stay clean, and a coat comes from outdoor work such as mining, chopping, and gathering.
+- Updated outdoor work so one coat takes 180 energy, up from 120.
+- Reworked dirt from a fight so an unblocked blow outdoors adds a coat about one time in twenty-five, down from every eight blows.
+- Fixed an issue where a wash left the next coat almost finished, so dirt came back within a minute, and a wash now starts the next coat from empty.
+- Fixed an issue where dirt or blood stayed on you after it was gone, so the stain comes off without logging out.
+- Updated fortify potions so they last 5 minutes, up from 1 minute.
+- Added /petstuck so a pet stuck nearby, in the same place and within one cell, comes to your feet, while a pet farther away, in another place, or being ridden stays put.
+- Fixed an issue where a normal block played the parry sparks, so a held block only clangs and the sparks appear on a timed block.
+- Added a flare ring on a perfect block.
+- Added a parry sound on a timed block, with a shield and a weapon each using their own, and a brighter sound on a perfect block.
+- Fixed an issue where a fishing line could bring up an ebony weapon or an artifact ring, so a catch now keeps iron, steel, hide, leather, and draugr gear, and the rings of Phynaster, the Mentor, the Wind, and Denstagmer go back.
+- Removed the Served Cold Thalmor from Solstheim, and the three dragons that were still standing on the island.
+- Fixed an issue where a leatherworking rack would not tan a hide, so the rack now turns hides into leather and still makes leather armor.
+- Fixed an issue where the Raven Rock leather rack was gone, so it stands again beside the loom.
+- Added a loom and a carpentry bench beside the leather rack at Raven Rock and in Skaal Village.
+- Added Wolf Meat, eaten like dog meat, which wolves, ice wolves, and death hounds drop along with their pelt, while dogs and huskies still drop dog meat.
+- Added Skeever Meat, which skeevers drop along with the tail and the skeever pelt, while charred skeever meat remains the cooked meal.
+- Reworked spider taming so a spider takes wolf meat.
+- Fixed an issue where a shield bash barely chipped poise and a staff in the other hand could erase that chip, so a shield bash now drops the bar while you keep moving, and a bash on an empty bar staggers once and refills the bar.
+- Updated a bash with no shield so it chips one third of a shield bash, while a staff with no shield still chips nothing.
+- Updated Athletics with a light or heavy shield so raising, holding, and taking a hit cost 25 percent less stamina at rank 20, 35 at rank 40, and 45 at rank 60, up from 15, 25, and 30.
+- Updated a rank 60 Athletics bash so it costs 30 percent less stamina, up from 20.
+- Reworked Acrobatics with a light or heavy shield so raising, holding, and taking a hit cost 20 percent less stamina at rank 20, 30 at rank 40, and 40 at rank 60, and a bash uses that same cut, up from a bash-only cut of 10, 20, and 30.
+- Reworked Athletics and Acrobatics together so if they cut the same stamina they work together.
+- Reworked several daedric prince powers again, brought some power back to them
+- Updated boat to and from soltheim has a 48 hour cooldown.
+- Cleaned up item loot tables on solstehim to proper drops
+- Reworked certain named bosses to only spawn one time, after death never respawn and only drop a certain item once.
+- Fixed issue with horses not staying with owners
+- Fixed issue with horses/riders getting stuck (ghost riders)
+- Fixed another issue with casting spells causing freezing
+- Added permanent torches to castle dour courtyard
+- Hopefully fixed the broken occlusionplane near the wood chopping block that made half the city despawn
+- Replaced escape door in the prison with a reusable one, also gets rid of the annoying noise that plays every time you go in
+- Removed Thalmor equipment from the Castle Dour Q-Store

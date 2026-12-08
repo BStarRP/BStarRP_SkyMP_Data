@@ -551,6 +551,31 @@ columns.skillColumn.state1.sortAttributes = <infoSchoolName, text>
 columns.skillColumn.state1.sortOptions = <{ASCENDING | CASEINSENSITIVE}, {ASCENDING | CASEINSENSITIVE}>
 
 
+; LEVEL NUMBER -------------------------------------------------------
+columns.lvlColumn.type = TEXT
+columns.lvlColumn.name = 'Level'
+columns.lvlColumn.states = 2
+columns.lvlColumn.width = 0.07
+columns.lvlColumn.border = a_textBorder
+columns.lvlColumn.label.textFormat.color = 0xe5d188
+columns.lvlColumn.label.textFormat.align = right
+columns.lvlColumn.entry.textFormat.color = 0xffffff
+columns.lvlColumn.entry.textFormat.align = right
+columns.lvlColumn.entry.textFormat.size = 12
+
+columns.lvlColumn.state1.label.text = 'LVL'
+columns.lvlColumn.state1.label.arrowDown = false
+columns.lvlColumn.state1.entry.text = @levelDisplay
+columns.lvlColumn.state1.sortAttributes = <levelRank, text>
+columns.lvlColumn.state1.sortOptions = <{ASCENDING | NUMERIC}, {ASCENDING | CASEINSENSITIVE}>
+
+columns.lvlColumn.state2.label.text = 'LVL'
+columns.lvlColumn.state2.label.arrowDown = true
+columns.lvlColumn.state2.entry.text = @levelDisplay
+columns.lvlColumn.state2.sortAttributes = <levelRank, text>
+columns.lvlColumn.state2.sortOptions = <{DESCENDING | NUMERIC}, {ASCENDING | CASEINSENSITIVE}>
+
+
 ; TIME REMAINING COLUMN -------------------------------------------
 columns.timeRemainingColumn.type = TEXT
 columns.timeRemainingColumn.name = '$TIME LEFT'
@@ -726,14 +751,14 @@ columns.durabilityColumn.state1.sortOptions = <{DESCENDING | NUMERIC}, {ASCENDIN
 
 ; ITEM VIEWS -------------------------------------------------------
 views.defaultItemView.primaryColumn = itemNameColumn
-views.defaultItemView.columns = <equipColumn, iconColumn, itemNameColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
+views.defaultItemView.columns = <equipColumn, iconColumn, itemNameColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn, durabilityColumn>
 
 views.weaponView.primaryColumn = itemNameColumn
-views.weaponView.columns = <equipColumn, iconColumn, itemNameColumn, subTypeColumn, materialColumn, damageColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
+views.weaponView.columns = <equipColumn, iconColumn, itemNameColumn, subTypeColumn, materialColumn, damageColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn, durabilityColumn>
 views.weaponView.category = <Inventory.FILTERFLAG_INV_WEAPONS, Inventory.FILTERFLAG_CONTAINER_WEAPONS>
 
 views.armorView.primaryColumn = itemNameColumn
-views.armorView.columns = <equipColumn, iconColumn, itemNameColumn, subTypeColumn, classColumn, materialColumn, arColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
+views.armorView.columns = <equipColumn, iconColumn, itemNameColumn, subTypeColumn, classColumn, materialColumn, arColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn, durabilityColumn>
 views.armorView.category = <Inventory.FILTERFLAG_INV_ARMOR, Inventory.FILTERFLAG_CONTAINER_ARMOR>
 
 views.magicItemView.primaryColumn = itemNameColumn
@@ -768,14 +793,14 @@ views.activeEffectView.category = Inventory.FILTERFLAG_MAGIC_ACTIVEEFFECTS
 
 ; CRAFTING VIEWS -------------------------------------------------------
 views.defaultCraftingView.primaryColumn = craftNameColumn
-views.defaultCraftingView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
+views.defaultCraftingView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn, durabilityColumn>
 
 views.disenchantView.primaryColumn = craftNameColumn
-views.disenchantView.columns = <equipColumn, iconColumn, craftNameColumn, disenchantEffectColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn>
+views.disenchantView.columns = <equipColumn, iconColumn, craftNameColumn, disenchantEffectColumn, subTypeColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn>
 views.disenchantView.category = Inventory.FILTERFLAG_ENCHANTING_DISENCHANT
 
 views.enchantItemView.primaryColumn = craftNameColumn
-views.enchantItemView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, materialColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn>
+views.enchantItemView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, materialColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn>
 views.enchantItemView.category = Inventory.FILTERFLAG_ENCHANTING_ITEM
 
 views.enchantEnchantmentView.primaryColumn = craftNameColumn
@@ -787,15 +812,15 @@ views.enchantSoulView.columns = <equipColumn, iconColumn, craftNameColumn, soulS
 views.enchantSoulView.category = Inventory.FILTERFLAG_ENCHANTING_SOULGEM
 
 views.craftWeaponView.primaryColumn = craftNameColumn
-views.craftWeaponView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, materialColumn, damageColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
+views.craftWeaponView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, materialColumn, damageColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn, durabilityColumn>
 views.craftWeaponView.category = <Inventory.FILTERFLAG_CUST_CRAFT_WEAPONS, Inventory.FILTERFLAG_CUST_CRAFT_AMMO>
 
 views.craftArmorView.primaryColumn = craftNameColumn
-views.craftArmorView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, classColumn, materialColumn, arColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, durabilityColumn>
+views.craftArmorView.columns = <equipColumn, iconColumn, craftNameColumn, subTypeColumn, classColumn, materialColumn, arColumn, weightColumn, valueColumn, valueWeightColumn, tierColumn, skillColumn, lvlColumn, durabilityColumn>
 views.craftArmorView.category = Inventory.FILTERFLAG_CUST_CRAFT_ARMOR
 
 views.alchemyView.primaryColumn = craftNameColumn
-views.alchemyView.columns = <equipColumn, iconColumn, craftNameColumn, alchWeightColumn, alchValueColumn, alchValueWeightColumn, tierColumn, skillColumn>
+views.alchemyView.columns = <equipColumn, iconColumn, craftNameColumn, alchWeightColumn, alchValueColumn, alchValueWeightColumn, tierColumn, skillColumn, lvlColumn>
 
 
 ; LAYOUTS -------------------------------------------------------
