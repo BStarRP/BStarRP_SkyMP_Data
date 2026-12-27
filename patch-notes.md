@@ -1,115 +1,27 @@
 # Patch notes
 
 ## Changes
-- Added scheduled ferries between ports in Skyrim and Solstheim.
-- Added a council for Raven Rock, with Dunmer combat ranks and a House Magister.
-- Added the Necromancer calling, which lets you raise the dead to fight alongside you.
-- Added support for quests that track progress for one player, a group or the whole world.
-- Improved how quests track key items, characters and locations as your group progresses.
-- Added quest markers that show undiscovered locations on your map without enabling fast travel.
-- Fixed some dungeon switches losing their settings between uses.
-- Added shared use of dungeon keys and dragon claws when the group member carrying them is nearby.
-- Fixed dungeon levers, chains, buttons and door bars that failed to move when used.
-- Fixed dungeon doors, levers and rotating walls appearing in the wrong position for players arriving later.
-- Improved recovery for dungeon puzzles and traps interrupted by a reset or restart.
-- Fixed a crash during dungeon resets.
-- Fixed sealed doors preventing you from trying again after being turned back.
-- Fixed doors sometimes pulling you through twice.
-- Fixed the screen flashing back into view just before a cave loaded.
-- Fixed quest prompts choosing an answer for you if the prompt failed to open.
-- Improved rune placement so nearby players see the same rune and it disappears as soon as it triggers.
-- Fixed group members and your own pets setting off your runes.
-- Improved area spells so nearby players see the burst where it lands and the effects on each target.
-- Improved timing for spell effects, sounds and moving objects so nearby players see and hear them together.
-- Fixed some scripted effects failing to repeat or stop when the spell ends.
-- Reworked dungeons so each ruin can draw from the full range of creatures for its difficulty.
-- Reworked wildlife so each region has its own animals and the strongest appear only in remote areas.
-- Updated creature ranks in combat, hunting and taming to show Master at levels 51–80 and Legendary at 81+.
-- Added a chance for the werewolf king to drop a Silver Hand mantle.
-- Removed unintended Thalmor spawns on Solstheim.
-- Fixed a crash at Fort Frostmoth when ash spawn or skeletons drew their weapons.
-- Updated profession starter kits with clothes, tools, food, milk, bandages and healing potions.
-- Fixed the starter kit menu opening too early during character creation or trapping the cursor afterward.
-- Reworked Interest to reward mixing up your training and exploring new places.
-- Added per-skill training stats to the Skills menu and logout summary.
-- Reworked group learning so you earn XP by watching, helping or taking lessons.
-- Improved spell study speed when you cast the spell or watch someone else cast it.
-- Improved XP rewards across combat, magic, gathering and crafting.
-- Added more ways to train, including swimming, fighting on horseback and making bandages.
-- Updated Animal Taming to use Personality and reward fighting alongside your pet or tending its wounds.
-- Fixed missed XP on two-handed combos and duplicate rewards from fishing, lockpicking and pickpocketing.
-- Fixed skill perks sometimes failing to unlock at the required level.
-- Added a second confirmation before resetting all skills.
-- Added Pooled XP at temples, with Passive and Honor XP tied to each character and Soul XP shared across your account.
-- Added daily Passive XP for training after offline rest, based on your Master Level, rest location and streak.
-- Added Soul XP worth half your earned skill XP after an honorable death, excluding XP spent from your pool.
-- Updated the Soul Cairn and Sovngarde so ghosts can change gear, trade, fight and cast spells without hunger or thirst.
-- Removed XP gains while awaiting respawn and extra Honor or XP from dying in the afterlife.
-- Reworked fractures so broken legs slow movement, broken arms slow attacks and cracked ribs drain health.
-- Fixed attacks sometimes leaving you unable to swing again.
-- Fixed a delay that prevented you from striking back immediately after a parry.
-- Updated critical chance and damage for sword strikes and sprinting power attacks to match your weapon and perks.
-- Fixed some shields missing the bonus from your Light Armor or Heavy Armor skill.
-- Fixed practice bolts causing paralysis.
-- Fixed injured pets getting back up before they recovered.
-- Improved claw damage and health in Beast Form with Lycanthropy and in Lord Form with Vampirism.
-- Reworked spell damage to start at the listed amount and increase with your skill in that school.
-- Updated conjured creatures to last 10 minutes and raised dead and summoned steeds to last 20 minutes.
-- Updated summons to match your level within their tier's limits.
-- Updated Oblivion Binding so bound weapons dismiss enemy summons and bring down enemy thralls.
-- Fixed single casts dealing dual-cast damage, including just after a dual cast.
-- Fixed sustained healing spells sometimes costing no magicka.
-- Fixed a freeze when recasting a healing spell immediately after stopping.
-- Fixed Rally and other buffs meant for the living affecting vampires and raised corpses.
-- Fixed undead-only spells and staves affecting living targets or missing skeletons.
-- Fixed Aedra Gaze sometimes missing from your spellbook when you qualified for it.
-- Fixed missing bonuses from worship gifts.
-- Updated devotee strikes to apply the effects of your chosen deity's gift.
-- Updated directions to the All-Maker altar between the stones.
-- Updated inventory and crafting lists to show item level in place of value and keep tier names readable.
-- Updated Improved Steel and Improved Wolf gear to require level 40 for crafting and tempering.
-- Reworked Leatherworking so each tier uses its own grade of leather.
-- Added Seasoned Traveller as the Master leather armor set.
-- Fixed the Master Thief set to require Adept Leatherworking and the Thieves Guild writ.
-- Fixed Khajiit armor that couldn't be tempered or repaired.
-- Updated velvet clothing, Ashlander wraps and the Nordic tailoring book to craft at the loom.
-- Removed duplicate loom recipes and moved clothing repairs to the workbench.
-- Fixed missing crafting XP when using Fortify Tailoring or Fortify Leatherworking.
-- Fixed crafted enchantments sometimes becoming far too powerful.
-- Updated the alchemy bench with round slots you can drag ingredients into.
-- Updated Balmora Blue and Redwater to require Adept Alchemy and double-distilled skooma, plus two Vampire Dust for Redwater.
-- Added fishing poles to Carpentry with matching wood and metal requirements and a Dwemer writ for the Dwarven pole.
-- Added the Herbalist's Tunic, which grants 25% more Herbalism XP.
-- Fixed nirnroot bypassing the Herbalism requirement and failing to grow back.
-- Fixed beehives refilling immediately after you took the honeycomb.
-- Updated ore, ingot and ring shank names to use the correct spelling of Corundum.
-- Updated robe names to distinguish colors.
-- Fixed storing a plain item sometimes removing the enchanted one you were wearing.
-- Fixed the wrong item being equipped when copies had different durability or enchantments.
-- Fixed carry weight changing after logging back in with enchanted gear.
-- Fixed gear coming unequipped on login and weapons drawing incorrectly when dual wielding.
-- Fixed missed button presses after searching a body or a restrained player.
-- Fixed sealed notes being consumed when read.
-- Fixed opening the wrong note after writing and sealing one from a stack.
-- Fixed parcel locks allowing lockpicking while the owner was away.
-- Fixed placed objects moving out of position after you left the area.
-- Fixed home mirrors moving your character or opening the menu before your character loaded.
-- Fixed duplicate NPCs interfering with attacks, spells and mounts.
-- Fixed faces sometimes taking on another player's skin tone and war paint.
-- Fixed dirt and blood so they stay visible after appearance changes and wash off when you swim.
-- Fixed drowning while your head was above water.
-- Fixed other players gliding through water without a swimming animation.
-- Fixed a crash when learning bard hymns and made the instrument pose consistent across both hands.
-- Updated music, spells and parries to use the Effects volume setting and lowered the parry sound.
-- Fixed health and magicka bars failing to show recovery and NPC regeneration restarting unexpectedly.
-- Fixed health, magicka, stamina and stun bars updating twice.
-- Fixed the Skills menu shifting when a rank name was missing.
-- Improved menu stability when several features share a menu.
-- Updated offline play to show the login menu before connecting.
-- Updated Morthal with herbs at the inn, milk and a fenced chicken coop at the farm behind it, and lights at the mill.
-- Updated the furniture in Morthal Keep.
-- Added the missing shattered peaks around Morthal.
-- Updated the road to Lillemyr to go around the Daedric shrine.
-- Updated the bridge at Robber's Gorge.
-- Removed a stray rock and invisible walls between rooms at the Thalmor Embassy.
-- Added AI tools for staff to run commands, review logs and track players, NPCs and objects.
+
+- Fixed Power of the Grave so its +50 Health, Magicka and Stamina apply immediately and persist through transformation.
+- Fixed menu access in Vampire Lord and werewolf forms.
+- Fixed Unearthly Will so it reduces the Magicka cost of Vampiric Drain by 33%.
+- Fixed sunlight damage breaking invisibility.
+- Fixed Supernatural Reflexes so it slows nearby characters and creatures for 15 seconds.
+- Fixed Detect All Creatures so it highlights nearby creatures indoors and outdoors.
+- Fixed Vampiric Grip, Summon Gargoyle and Corpse Curse incorrectly requiring an assigned magic school.
+- Fixed missing armor in Vampire Lord form.
+- Fixed werewolf Health and Stamina bonuses so Animal Vigor adds its bonus only when learned.
+- Fixed werewolves losing their selected totem howl and prevented weapons, armor and hand spells from replacing their claws.
+- Improved how other players’ faces and warpaint update when you change form or character model.
+- Fixed the Leatherworking recipe for turning Welwa Hide into Padded Leather.
+- Fixed the F7 Unlock option on doors that start locked.
+- Fixed some animals on Solstheim changing appearance when tamed.
+- Expanded Morthal with six new houses, walls and towers.
+- Removed a floating house in Morthal.
+- Dimmed the lights and tidied up the interior of Morthal’s bathhouse.
+- Fixed the door to the Morthal guard captain’s quarters so it no longer drops you into the void.
+- Rebuilt the bridge outside Robber’s Gorge.
+- Updated the outskirts of Solitude and the streets around Castle Dour.
+- Added an office to the Thalmor Embassy and covered walkways around the grounds.
+- Repositioned the tanning rack at the Frozen Hearth in Winterhold.
+- Removed unused master dependencies from the map plugins.
