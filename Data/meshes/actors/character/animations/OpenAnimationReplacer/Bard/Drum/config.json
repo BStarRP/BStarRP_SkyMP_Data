@@ -1,10 +1,14 @@
 {
     "name": "Drum",
-    "description": "drum drawn, or a drum song in hand",
+    "description": "Play a drawn drum in either hand",
     "priority": 2000000,
     "interruptible": true,
     "replaceOnLoop": false,
     "conditions": [
+        {
+            "condition": "IsWeaponDrawn",
+            "requiredVersion": "1.0.0.0"
+        },
         {
             "condition": "OR",
             "requiredVersion": "1.0.0.0",
@@ -23,52 +27,7 @@
                     "requiredVersion": "1.0.0.0",
                     "Form": {
                         "pluginName": "Core.esp",
-                        "formID": "21ACEF"
-                    },
-                    "Left hand": false
-                },
-                {
-                    "condition": "IsEquipped",
-                    "requiredVersion": "1.0.0.0",
-                    "Form": {
-                        "pluginName": "Core.esp",
-                        "formID": "21ACEF"
-                    },
-                    "Left hand": true
-                },
-                {
-                    "condition": "IsEquipped",
-                    "requiredVersion": "1.0.0.0",
-                    "Form": {
-                        "pluginName": "Core.esp",
-                        "formID": "21ACF5"
-                    },
-                    "Left hand": false
-                },
-                {
-                    "condition": "IsEquipped",
-                    "requiredVersion": "1.0.0.0",
-                    "Form": {
-                        "pluginName": "Core.esp",
-                        "formID": "21ACF5"
-                    },
-                    "Left hand": true
-                },
-                {
-                    "condition": "IsEquipped",
-                    "requiredVersion": "1.0.0.0",
-                    "Form": {
-                        "pluginName": "Core.esp",
-                        "formID": "21ACFE"
-                    },
-                    "Left hand": false
-                },
-                {
-                    "condition": "IsEquipped",
-                    "requiredVersion": "1.0.0.0",
-                    "Form": {
-                        "pluginName": "Core.esp",
-                        "formID": "21ACFE"
+                        "formID": "21ACE4"
                     },
                     "Left hand": true
                 }
