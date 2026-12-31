@@ -248,9 +248,16 @@ function collectDevBulletsSinceProd(changelog, latestProdVersion) {
       latestSummaryVersion = String(r.version);
     }
   }
+  // Two dev releases described the same bridge. Keep the specific wording
+  // only when both entries are in this promotion.
+  const unique = dedupeBullets(bullets);
+  const oldBridge = unique.indexOf("Updated the bridge at Robber's Gorge.");
+  if (oldBridge !== -1 && unique.includes('Rebuilt the bridge outside Robber’s Gorge.')) {
+    unique.splice(oldBridge, 1);
+  }
   return {
     releases,
-    bullets: dedupeBullets(bullets),
+    bullets: unique,
     latestSummary,
     latestSummaryVersion
   };
@@ -418,7 +425,8 @@ const lastProdSummary =
   CHANNEL === 'prod' && PROMOTED && LATEST_PROD
     ? getSummaryFromChangelogVersion(changelog, LATEST_PROD).summary
     : '';
-const previousSummaryForDedupe = lastProdSummary || previousCarried.summary;
+const previousSummaryForDedupe =
+  CHANNEL === 'prod' && PROMOTED ? lastProdSummary : previousCarried.summary;
 
 let outText;
 let mode;

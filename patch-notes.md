@@ -12,6 +12,8 @@ We’ve also rebalanced dungeons and their rewards. Higher tiers have been balan
 
 We’ve addressed longstanding issues like discolored faces and missing heads when changing character models, alongside some fundamental engine improvements that make logging in smoother and prevent the engine from fighting us over your gear and appearance.
 
+We've also reworked reincarnation so the time and effort you put into a character isn't lost after an honorable death. 50% of the eligible skill XP earned in that character's life becomes Soul XP, shared across your account. This includes characters who were already honored and remain in Sovngarde before this patch, with each qualifying life credited once. You don't need to create a new character. Open K → Skills on a living character to see Soul XP under Pooled XP, and at a temple you can use Add XP on a skill in your locked plan. The existing +10% skill XP bonus per honorable death still applies.
+
 Moving forward, we’ll continue focusing on refining the experience and bringing everything together.
 
 As always, I appreciate the opportunity I get every day to work on Mereth, and I’m grateful to everyone who continues to be a part of it.
@@ -48,6 +50,14 @@ As always, I appreciate the opportunity I get every day to work on Mereth, and I
 - Limited new enchantments to main gear, including circlets. Existing enchanted accessories keep their bonuses.
 - Fixed poison resistance missing some harmful effects. Resisting poison in a mixed potion now leaves healing and other non-poison effects intact.
 - Fixed dual casts registering as single casts when both hands held the same spell, including repeated hits from Flames.
+- Fixed Mana Burn so dual casts above your maximum Magicka use Health to cover only the shortfall.
+- Fixed Magicka and Stamina bars missing updates when your Health changed at the same time.
+- Fixed Magicka costs pausing when you stood still while channeling a spell.
+- Fixed lowering a shield costing Stamina twice.
+- Fixed sprinting ending while Stamina still showed on the bar.
+- Added combat tier icons and gold boss borders to target bars, with Legendary+ at level 100 and Legendary++ at 120.
+- Added target badges for pets, summons, undead, constructs and Daedra while keeping player identities private.
+- Fixed the soul gem icon on target bars to match the soul you can capture.
 - Rebalanced NPC health, damage and movement speed from Novice through Legendary. Lower-level enemies rely more on armor, while high-level bosses keep gaining health through level 120.
 - Fixed 32 bosses that could appear at level 1,000 or 1,100 because the game treated their level multiplier as a fixed level.
 - Creature hides, shells and scales now count as armor and respond to armor penetration. Try piercing attacks against bears and wolves, or blunt attacks against chaurus and Dwarven machines.
@@ -64,13 +74,23 @@ As always, I appreciate the opportunity I get every day to work on Mereth, and I
 - Fixed dropped items losing their tracking information.
 - Tougher dungeons offer better chances at enchanted gear. Some finds are unique to their region, and a few can’t be crafted.
 - Removed unintended spell tomes from some dungeon chests. Rare tomes can still drop as dungeon rewards.
+- Dungeon rewards now use the named Mereth versions of nine Fishing rings instead of generic Silver Rings.
+- With Master of the Mind, Courage, Rally and Call to Arms can affect eligible undead allies.
 - Rare manuscripts offer another way to craft certain items. Existing writs and racial unlocks still work as before.
+- Fixed the vampire eye veil so Transform hides or reveals your eyes for you and nearby players.
 - Fixed Vampire Lord flight and landing. Hovering keeps you above water, landing frees both hands for claw attacks and taking flight restores your spells.
+- Male Vampire Lords now keep their robes when transformed, even with a ring equipped.
+- In Vampire Lord form, Q shows your favorites alongside unlocked Lord spells and keeps your hotkeys.
+- Vampiric Grip now restricts the movement of players held by the spell.
 - Fixed Mist Form leaving you invisible after its protection ended.
 - Fixed movement bonuses overriding the slow from Supernatural Reflexes.
 - Being carried or having another living player within 10 metres blocks Release to Temple without pausing the three-minute bleed-out timer. The HUD shows the reason and counts down the 10 seconds you must stay clear.
 - Added gangways at all 24 ferry stops so you can walk between the dock and deck without pressing E.
+- Replaced the Talos shrine in Windhelm’s Palace of the Kings with a shrine to Julianos and rearranged the seating in the Temple of Talos.
+- Adjusted snowdrifts near Windhelm Bridge and moved a fishing companion marker near Kynesgrove.
+- You can now saw firewood at Kynesgrove's lumber mill. Load a log, pull the lever and collect your firewood at the far end of the mill.
 - Adjusted ferry routes near Castle Volkihar and Windhelm to avoid rocks, ice and invisible barriers. Passengers keep their places on Raven Rock crossings and no longer appear to walk in place while standing on deck.
+- Ferries announce their destination and departure time when you board. When service pauses, boats on continuous routes finish their trips and park at their home docks. They stay there even after a holiday restart.
 - Improved dismounting and remounting. Your pet horse’s map marker now updates when you dismount, even after a short ride.
 - Improved how horses and other NPCs return to their saved positions when you enter an area.
 - Ground sitting, cowering and menu animations now use third person. Your previous view returns when the animation ends.
@@ -81,3 +101,14 @@ As always, I appreciate the opportunity I get every day to work on Mereth, and I
 - Added visible casts, bites and catches when nearby players fish.
 - Fixed dirt effects falling out of sync for nearby players when you wash or change appearance.
 - Updated custom compass markers to match the size of standard icons and stay centered as you turn. Choose colored or grey outlines under F9 → UI → Compass outlines.
+- Fixed terrain and collision issues in the expanded areas of Morthal.
+- Linked trapdoors around Morthal so you can travel between them in both directions.
+- Added looms at Whaler's Wares and the Temple of Zenithar in Dawnstar, a grain mill by the docks, and an oven and cooking station at Windpeak Inn.
+- Fixed collision issues around Dawnstar's smithy and fishery.
+- Added a two-way rowboat crossing at Solitude's docks and updated the fishing spot nearby.
+- Use mirrors in inn rooms and the Scholar's Lodge to change your hair, beard, hair color, eye color, scars, war paint, and weight. Your race, face shape, and skin tone stay the same.
+- Fixed the mirror in Cliffside Manor so it hangs on the wall and lets you edit your appearance in place.
+- Added two inscribed tablets outside the Thalmor Embassy and adjusted the training area.
+- Added one-time Soul XP credit for eligible characters already honored in Sovngarde.
+- Added tier badges to the top left of skill cards to show your current rank or the cap you chose in the planner.
+- Improved Skills menu tooltips to show XP progress, pooled XP sources and memory bonuses.
