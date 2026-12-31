@@ -112,3 +112,8 @@ As always, I appreciate the opportunity I get every day to work on Mereth, and I
 - Added one-time Soul XP credit for eligible characters already honored in Sovngarde.
 - Added tier badges to the top left of skill cards to show your current rank or the cap you chose in the planner.
 - Improved Skills menu tooltips to show XP progress, pooled XP sources and memory bonuses.
+- Shortened the delay when entering or leaving caves. Fixed repeated chat input resets that could leave chat unresponsive after travel.
+- Slashing, Bludgeoning and Piercing now show the percentage of your armor that applies to each hit. Hover over a stat to see your effective armor and how much damage it prevents. With zero armor, you still get zero protection.
+- Added tooltips for Health, Magicka, Stamina, carry weight, weapon damage, armor and other resistances.
+- Moved the smaller tier badge beside the health bar and lined up soul gems and creature icons underneath. Legendary starts at 81, Legendary+ at 100 and Legendary++ at 120. A gold frame marks a boss.
+- Added Hjaalmarch banners to seven towers in the Morthal expansion.
