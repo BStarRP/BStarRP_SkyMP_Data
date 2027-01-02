@@ -4,14 +4,15 @@
 	"EnableExperimentalSpecularGI": false,
 	"GIStrength": 0.28,
 	"AOPower": 1.06,
-	"ResolutionMode": 2,
+	"ResolutionMode": 1,
 	"NumSlices": 3,
 	"NumSteps": 6,
 	"MaxAccumFrames": 8,
 	"_metadata": {
 		"modName": "Custom look - default tier (repo)",
-		"version": "4.6.0",
-		"description": "Low bounce GI at quarter res so porches/shade get fill without Quality+ cost. QualityPlus for half-res GI.",
-		"enabled": true
+		"version": "2.2.3",
+		"description": "Half-resolution bounce lighting for Mereth with restrained fill.",
+		"enabled": true,
+		"merethManaged": true
 	}
 }

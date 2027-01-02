@@ -1,0 +1,18 @@
+{
+	"Histogram Auto Exposure": {
+		"settings": {
+			"AdaptationRange": {
+				"x": -1.75,
+				"y": 0.25
+			},
+			"ExposureCompensation": -0.25
+		}
+	},
+	"Color Grading and Tone Mapping": {
+		"settings": {
+			"exposureTemperatureTint": {
+				"y": 69.0
+			}
+		}
+	}
+}

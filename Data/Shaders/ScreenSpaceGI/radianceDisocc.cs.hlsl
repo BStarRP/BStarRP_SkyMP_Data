@@ -1,4 +1,4 @@
-#include "Common/Color.hlsli"
+#include "Common/ColorManagement.hlsli"
 #include "Common/FrameBuffer.hlsli"
 #include "Common/GBuffer.hlsli"
 #include "Common/Math.hlsli"
@@ -14,6 +14,7 @@ Texture2D<half> srcPrevAo : register(t6);              // maybe half-res
 Texture2D<half4> srcPrevIlY : register(t7);            // maybe half-res
 Texture2D<half2> srcPrevIlCoCg : register(t8);         // maybe half-res
 Texture2D<half4> srcPrevGISpecular : register(t9);     // maybe half-res
+Texture2D<float> srcNDCDepth : register(t10);
 
 RWTexture2D<float3> outRadianceDisocc : register(u0);
 RWTexture2D<unorm float> outAccumFrames : register(u1);
@@ -70,6 +71,32 @@ void readHistory(
 	}
 };
 
+/** @brief Scene radiance with sky pixels excluded, so the physical sky sun disc cannot leak into GI through mip filtering. */
+half3 LoadSurfaceRadiance(uint2 pixCoord, float2 texCoord)
+{
+#if defined(HALF_RES) || defined(QUARTER_RES)
+	// texCoord sits on a full-res texel corner, so the gather footprint matches the bilinear one.
+	const float4 surfaceMask = srcNDCDepth.GatherRed(samplerPointClamp, texCoord) < 1.0;
+	const float surfaceCount = dot(surfaceMask, 1.0.xxxx);
+	half3 radiance;
+	[branch] if (surfaceCount == 4)
+	{
+		radiance = srcDiffuse.SampleLevel(samplerLinearClamp, texCoord, 0).rgb;
+	}
+	else
+	{
+		const float4 weights = surfaceMask / max(surfaceCount, 1);
+		radiance = half3(
+			dot(srcDiffuse.GatherRed(samplerPointClamp, texCoord), weights),
+			dot(srcDiffuse.GatherGreen(samplerPointClamp, texCoord), weights),
+			dot(srcDiffuse.GatherBlue(samplerPointClamp, texCoord), weights));
+	}
+	return radiance;
+#else
+	return srcNDCDepth[pixCoord] < 1.0 ? srcDiffuse[pixCoord].rgb : 0;
+#endif
+}
+
 [numthreads(8, 8, 1)] void main(const uint2 pixCoord : SV_DispatchThreadID) {
 	const float2 frameScale = FrameDim * RcpTexDim;
 
@@ -81,6 +108,8 @@ void readHistory(
 	prev_screen_pos += FULLRES_LOAD(srcMotionVec, pixCoord, uv * frameScale, samplerLinearClamp).xy;
 #endif
 	float2 prev_uv = prev_screen_pos;
+	// Where a stationary point at this pixel was last frame: only camera motion moves it there.
+	float2 staticPrevScreenPos = screen_pos;
 
 	half3 prev_ambient = 0;
 	half prev_ao = 0;
@@ -105,7 +134,16 @@ void readHistory(
 		// float3 curr_normal = GBuffer::DecodeNormal(srcCurrNormal[pixCoord]);
 		// curr_normal = ViewToWorldVector(curr_normal, FrameBuffer::CameraViewInverse);
 		float3 curr_pos = ScreenToViewPosition(screen_pos, curr_depth);
-		curr_pos = ViewToWorldPosition(curr_pos, FrameBuffer::CameraViewInverse) + FrameBuffer::CameraPosAdjust.xyz;
+		curr_pos = ViewToWorldPosition(curr_pos, FrameBuffer::CameraViewInverse);
+#	ifdef TEMPORAL_DENOISER
+		// Camera turns move stationary surfaces on screen without invalidating their reprojected lighting.
+		float4 staticPrevClip = mul(FrameBuffer::CameraPreviousViewProjUnjittered,
+			float4(curr_pos + FrameBuffer::CameraPosAdjust.xyz - FrameBuffer::CameraPreviousPosAdjust.xyz, 1.0));
+		float2 staticPrevUV = staticPrevClip.xy / staticPrevClip.w * float2(0.5, -0.5) + 0.5;
+		if (staticPrevClip.w > 0.0 && all(staticPrevUV >= 0.0) && all(staticPrevUV < 1.0))
+			staticPrevScreenPos = staticPrevUV;
+#	endif
+		curr_pos += FrameBuffer::CameraPosAdjust.xyz;
 
 		float2 prev_px_coord = prev_uv * OUT_FRAME_DIM;
 		int2 prev_px_lu = floor(prev_px_coord - 0.5);
@@ -141,7 +179,8 @@ void readHistory(
 
 	half3 radiance = 0;
 #ifdef GI
-	radiance = Color::RadianceToLinear(FULLRES_LOAD(srcDiffuse, pixCoord, uv * frameScale, samplerLinearClamp).rgb * GIStrength);
+	// Keep GI radiance and temporal history independent of scene pre-exposure.
+	radiance = ColorManagement::SceneToLinear(PreExposure::Decode(LoadSurfaceRadiance(pixCoord, uv * frameScale)) * GIStrength);
 	radiance = filterNaN(radiance);
 	radiance = filterInf(radiance);
 	outRadianceDisocc[pixCoord] = radiance;
@@ -155,11 +194,10 @@ void readHistory(
 	if (wsum < 1e-2)
 		prevAccum = prevAccum * 0.5;
 
-	// Reduce max accumulation proportionally to motion vector length.
-	// Fast camera/head movement means history is less trustworthy.
-	float2 motionVec = prev_screen_pos - screen_pos;
-	float motionLen = length(motionVec);
-	float motionMaxAccum = lerp(MaxAccumFrames, max(MaxAccumFrames * 0.25, 4), saturate(motionLen * 20));
+	// Lag ~ speed x history: cap it at ~16 px of motion at 2160 lines. Only the motion the camera
+	// does not explain counts, so turning the camera keeps the history of stationary surfaces.
+	float2 motionVec = (prev_screen_pos - staticPrevScreenPos) * float2(FrameDim.x * RcpFrameDim.y, 1);
+	float motionMaxAccum = min(max((16.0 / 2160.0) / max(length(motionVec), 1e-6), 2.0), MaxAccumFrames);
 
 	accum_frames = max(1, min(prevAccum + 1, motionMaxAccum));
 	outAccumFrames[pixCoord] = accum_frames / 255.0;

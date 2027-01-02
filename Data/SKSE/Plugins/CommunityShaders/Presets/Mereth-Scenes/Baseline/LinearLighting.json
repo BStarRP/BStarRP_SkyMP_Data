@@ -1,0 +1,8 @@
+{
+	"ambientMult": 0.42,
+	"directionalLightMult": 1.0,
+	"pointLightMult": 2.4,
+	"emitColorMult": 1.22,
+	"glowmapMult": 0.95,
+	"fireEffectMult": 1.1
+}

@@ -1,25 +1,41 @@
-#include "Common/Color.hlsli"
+// SPDX-License-Identifier: MIT AND (LicenseRef-GPL-3.0-with-Modding-Exception WITH GPL-3.0-linking-source-exception)
+// Original code Copyright (c) 2022 Ilya Perapechka (MIT), modifications GPL-3.0 with Modding Exception (see EXCEPTIONS.md)
+
+#include "Common/ColorManagement.hlsli"
 #include "Common/FrameBuffer.hlsli"
+#include "Common/Game.hlsli"
 #include "Common/SharedData.hlsli"
+#if defined(PHYSICAL_SKY) && defined(RAIN)
+#	include "PhysicalSky/Lightning.hlsli"
+#endif
 
 #if !defined(DYNAMIC_CUBEMAPS) && defined(IBL)
 #	undef IBL
 #endif
 
+#if defined(VSHADER) && defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
+#	include "RealRain/NearDrop.hlsli"
+#endif
+
+#if defined(VSHADER)
 struct VS_INPUT
 {
 	float4 Position: POSITION0;
-#if !defined(ENVCUBE)
+#	if !defined(ENVCUBE)
 	float4 Normal: NORMAL0;
-#endif
+#	endif
 	float4 TexCoord0: TEXCOORD0;
-#if defined(ENVCUBE)
+#	if defined(ENVCUBE)
 	float4
-#else
+#	else
 	int4
-#endif
+#	endif
 		TexCoord1: TEXCOORD1;
+#	if defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
+	uint InstanceID: SV_InstanceID;
+#	endif
 };
+#endif
 
 struct VS_OUTPUT
 {
@@ -29,8 +45,8 @@ struct VS_OUTPUT
 #if defined(ENVCUBE)
 	float4 PrecipitationOcclusionTexCoord: TEXCOORD1;
 #endif
-#if defined(ENVCUBE) && defined(RAIN) && defined(EFFECTS11)
-	float2 RaindropData: TEXCOORD2;
+#if defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
+	float3 RaindropData: TEXCOORD2;  // xy: raindrop texture UV, z: coverage after widening and spreading over the streak
 #endif
 };
 
@@ -39,6 +55,14 @@ cbuffer PerTechnique : register(b0)
 {
 	float2 ScaleAdjust : packoffset(c0);
 };
+
+#	if defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
+// Set only by RealRain::DrawDropCopies; the engine's own draw reads 0
+cbuffer RainCopy : register(b7)
+{
+	uint IsDropCopy;
+};
+#	endif
 
 cbuffer PerGeometry : register(b2)
 {
@@ -80,35 +104,51 @@ VS_OUTPUT main(VS_INPUT input)
 	float2 positionOffset = mul(rotationMatrix, input.TexCoord1.xy) * ScaleAdjust + mul(rotationMatrix, input.TexCoord1.zw);
 #		endif
 
-	float3 normalizedPosition = (fVars0.xyz + input.Position.xyz) / fVars2.xxx;
-	normalizedPosition = normalizedPosition >= -normalizedPosition ? frac(abs(normalizedPosition)) :
-	                                                                 -frac(abs(normalizedPosition));
+	float3 volumeOffset = fVars0.xyz;
+#		if defined(RAIN) && defined(REAL_RAIN)
+	// Each copy of the rain volume adds drops the engine leaves out, shifted by a fixed random offset per instance
+	float3 copyOffset = 0.0;
+	if (SharedData::realRainSettings.Enable && IsDropCopy)
+		copyOffset = ((Random::pcg3d(uint3(input.InstanceID + 1, 0x5241u, 0x494Eu)) >> 8) / 16777216.0) * fVars2.x;
+	const Raindrop::Variant variant = Raindrop::GetVariant(input.Position.xyz + copyOffset);
+	if (SharedData::realRainSettings.Enable)
+		volumeOffset = Raindrop::GetVolumeOffset(variant, fVars0.xyz, fVars1.xyz) + copyOffset;
+#		endif
+	float3 normalizedPosition = (volumeOffset + input.Position.xyz) / fVars2.xxx;
+	bool plainWrap = false;
+#		if defined(RAIN) && defined(REAL_RAIN)
+	// Plain wrap: the fall phase runs negative, and the engine's mirrored wrap would put those drops under the ground
+	plainWrap = SharedData::realRainSettings.Enable;
+#		endif
+	if (plainWrap)
+		normalizedPosition = frac(normalizedPosition);
+	else
+		normalizedPosition = normalizedPosition >= -normalizedPosition ? frac(abs(normalizedPosition)) :
+		                                                                 -frac(abs(normalizedPosition));
 
 	float4 msPosition;
 	msPosition.xyz = normalizedPosition * fVars2.xxx + (-(fVars2.x * 0.5).xxx + fVars1.xyz);
 	msPosition.w = 1;
 
-	float4 viewPosition = mul(WorldViewProj, msPosition);
+#		if defined(RAIN) && defined(REAL_RAIN)
+	vsout.RaindropData.z = 1.0;
+	if (SharedData::realRainSettings.Enable) {
+		vsout.Position = Raindrop::PlaceDrop(variant, msPosition, sign(input.TexCoord1.xy), WorldViewProj, Velocity.xyz * abs(input.TexCoord1.y), vsout.RaindropData.z);
+	} else
+#		endif
+	{
+		float4 viewPosition = mul(WorldViewProj, msPosition);
 #		if defined(RAIN)
-	float3 rainVelocity = Velocity.xyz;
-#		if defined(EFFECTS11)
-	if (SharedData::enbSettings.EnableRain) {
-		float velLen = length(rainVelocity);
-		if (velLen > 0) {
-			float3 normVel = rainVelocity / velLen;
-			rainVelocity = lerp(normVel, rainVelocity, SharedData::enbSettings.RainMotionStretch);
-		}
-	}
-#		endif
-	float4 adjustedMsPosition = msPosition - float4(rainVelocity, 0);
-	float positionBlendParam = 0.5 * (1 + input.TexCoord1.y);
-	float4 adjustedViewPosition = mul(WorldViewProj, adjustedMsPosition);
-	float4 finalViewPosition = lerp(adjustedViewPosition, viewPosition, positionBlendParam);
+		float4 adjustedMsPosition = msPosition - float4(Velocity.xyz, 0);
+		float positionBlendParam = 0.5 * (1 + input.TexCoord1.y);
+		float4 adjustedViewPosition = mul(WorldViewProj, adjustedMsPosition);
+		float4 finalViewPosition = lerp(adjustedViewPosition, viewPosition, positionBlendParam);
 #		else
-	float4 finalViewPosition = viewPosition;
+		float4 finalViewPosition = viewPosition;
 #		endif
-	vsout.Position.xy = positionOffset + finalViewPosition.xy;
-	vsout.Position.zw = finalViewPosition.zw;
+		vsout.Position.xy = positionOffset + finalViewPosition.xy;
+		vsout.Position.zw = finalViewPosition.zw;
+	}
 	vsout.Color.xyz = 1.0.xxx;
 	vsout.Color.w = fVars1.w;
 
@@ -184,6 +224,10 @@ VS_OUTPUT main(VS_INPUT input)
 		colorTmp1 = 0;
 		colorTmp2 = fVars1.x;
 	}
+#		if !defined(GRAYSCALE_TO_COLOR)
+	color1.rgb = ColorManagement::SRGBToWorking(color1.rgb);
+	color2.rgb = ColorManagement::SRGBToWorking(color2.rgb);
+#		endif
 	float colorParam = (tmp1 - colorTmp1) / (colorTmp2 - colorTmp1);
 	float4 color = lerp(color1, color2, colorParam);
 
@@ -191,9 +235,10 @@ VS_OUTPUT main(VS_INPUT input)
 	vsout.Color.xyz = color.xyz;
 #	endif
 
-#		if defined(ENVCUBE) && defined(RAIN) && defined(EFFECTS11)
-	vsout.RaindropData.xy = input.TexCoord1.xy * 0.5 + 0.5;
-#		endif
+#	if defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
+	// Corner offsets are +-particle size; their sign picks the corner of the drop's covered area in the raindrop texture, so one drop fills each particle
+	vsout.RaindropData.xy = lerp(SharedData::realRainSettings.TextureBounds.xy, SharedData::realRainSettings.TextureBounds.zw, step(0, input.TexCoord1.xy));
+#	endif
 
 	return vsout;
 }
@@ -213,10 +258,6 @@ struct PS_OUTPUT
 #		include "LightLimitFix/LightLimitFix.hlsli"
 #	endif
 
-#	if defined(ISL) && defined(LIGHT_LIMIT_FIX)
-#		include "InverseSquareLighting/InverseSquareLighting.hlsli"
-#	endif
-
 SamplerState SampSourceTexture : register(s0);
 #	if defined(GRAYSCALE_TO_COLOR) || defined(GRAYSCALE_TO_ALPHA)
 SamplerState SampGrayscaleTexture : register(s1);
@@ -234,7 +275,7 @@ Texture2D<float4> TexGrayscaleTexture : register(t1);
 Texture2D<float4> TexPrecipitationOcclusionTexture : register(t2);
 Texture2D<float4> TexUnderwaterMask : register(t3);
 #	endif
-#	if defined(ENVCUBE) && defined(RAIN) && defined(EFFECTS11)
+#	if defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
 Texture2D<float4> TexRaindropNormals : register(t80);
 #	endif
 
@@ -245,7 +286,11 @@ cbuffer PerGeometry : register(b2)
 };
 
 #	define LinearSampler SampSourceTexture
+#	include "Common/Permutation.hlsli"
 #	include "Common/ShadowSampling.hlsli"
+#	if defined(PHYSICAL_SKY)
+#		include "PhysicalSky/Common.hlsli"
+#	endif
 
 #	if defined(IBL)
 #		include "IBL/IBL.hlsli"
@@ -255,6 +300,75 @@ cbuffer PerGeometry : register(b2)
 #		define SampColorSampler SampSourceTexture
 #		include "DynamicCubemaps/DynamicCubemaps.hlsli"
 #	endif
+
+#	if defined(ENVCUBE) && defined(RAIN) && defined(REAL_RAIN)
+#		define REFRACTIVE_RAIN
+#		if defined(PHYSICAL_SKY) || defined(EXP_HEIGHT_FOG)
+#			if defined(EXP_HEIGHT_FOG)
+#				include "ExponentialHeightFog/ExponentialHeightFog.hlsli"
+#			endif
+#			include "Common/ViewMedium.hlsli"
+#		endif
+#		include "RealRain/NearDrop.hlsli"
+
+#	endif
+
+/** @brief Sun color at positionWS after directional, world and cloud shadows. */
+float3 GetDirLightColor(float3 positionWS)
+{
+	float unusedDetailedShadow;
+	float3 dirLightColor = SharedData::DirLightColor.xyz * ShadowSampling::GetLightingShadow(positionWS, unusedDetailedShadow);
+	// Menu and reflection passes don't match the world heightmap and cloud state
+	if (Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InWorld)
+		dirLightColor *= ShadowSampling::GetWorldShadow(positionWS, FrameBuffer::CameraPosAdjust.xyz);
+#	if defined(PHYSICAL_SKY)
+	if (SharedData::physSkyData.enabled && (Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InWorld))
+		dirLightColor *= PhysSky::GetDirlightTransmittance(positionWS + FrameBuffer::CameraPosAdjust.xyz, LinearSampler, true);
+#	endif
+	return dirLightColor;
+}
+
+/** @brief Adds the clustered point lights at positionWS to lighting in light order. */
+void AddPointLighting(float3 positionWS, inout float3 lighting)
+{
+#	if defined(LIGHT_LIMIT_FIX)
+	float3 viewPosition = FrameBuffer::WorldToView(positionWS);
+	float2 screenUV = FrameBuffer::ViewToUV(viewPosition);
+
+	uint clusterIndex = 0;
+	if (LightLimitFix::GetClusterIndex(screenUV, viewPosition.z, clusterIndex)) {
+		uint lightCount = LightLimitFix::lightGrid[clusterIndex].lightCount;
+		uint lightOffset = LightLimitFix::lightGrid[clusterIndex].offset;
+		uint acceptedLights = 0;
+		[loop] for (uint i = 0; i < lightCount && acceptedLights < FORWARD_CLUSTERED_LIGHT_CAP; i++)
+		{
+			uint clusteredLightIndex = LightLimitFix::lightList[lightOffset + i];
+			LightLimitFix::Light light = LightLimitFix::lights[clusteredLightIndex];
+#		if defined(PHYSICAL_SKY) && defined(RAIN)
+			// Rain uses the luminous cloud's finite solid angle below.
+			if (light.lightFlags & LightLimitFix::LightFlags::Lightning)
+				continue;
+#		endif
+			const bool localShadow = light.lightFlags & LightLimitFix::LightFlags::LocalShadow;
+			if (LightLimitFix::IsLightIgnored(light) || ((light.lightFlags & LightLimitFix::LightFlags::ShadowCaster) && !localShadow)) {
+				continue;
+			}
+			float3 lightDirection = light.positionWS.xyz - positionWS;
+			float lightDist = length(lightDirection);
+			lightDirection /= max(lightDist, 1e-5);
+
+			float intensityMultiplier = LightLimitFix::GetAttenuation(lightDist, light) * (SharedData::lightLimitFixSettings.EnableLocalShadows ? light.fade : 1.0);
+			if (intensityMultiplier < 1e-5)
+				continue;
+			++acceptedLights;
+			[branch] if (localShadow)
+				intensityMultiplier *= LightLimitFix::GetLocalShadowWithLightFade(LinearSampler, light.localShadowIndex, positionWS, FrameBuffer::CameraPosAdjust.xyz, lightDirection, false, 0.0);
+
+			lighting += light.color.xyz * intensityMultiplier;
+		}
+	}
+#	endif
+}
 
 PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 {
@@ -270,58 +384,85 @@ PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 	}
 #	endif
 
-#	if defined(ENVCUBE) && defined(RAIN) && defined(DYNAMIC_CUBEMAPS) && defined(EFFECTS11)
-if (SharedData::enbSettings.EnableRain) {
-	float4 raindropNormal = TexRaindropNormals.Sample(SampSourceTexture, input.RaindropData.xy);
-    float alpha = saturate(raindropNormal.w * (1.0 - SharedData::enbSettings.RainMotionTransparency));
-   	clip(alpha - (4.0 / 255.0));
-	raindropNormal.y = 1.0 - raindropNormal.y;
+#	if defined(REFRACTIVE_RAIN)
+	if (SharedData::realRainSettings.Enable) {
+		float4 raindropNormal = TexRaindropNormals.Sample(SampSourceTexture, input.RaindropData.xy);
+		// Reconstruct camera-relative worldspace position (camera at origin).
+		float2 uv = FrameBuffer::GetDynamicResolutionUnadjustedScreenPosition(input.Position.xy * SharedData::BufferDim.zw);
+		float4 posCS = float4(2.0 * float2(uv.x, 1.0 - uv.y) - 1.0, input.Position.z, 1.0);
+		float4 posWS = mul(FrameBuffer::CameraViewProjInverse, posCS);
+		posWS.xyz /= posWS.w;
 
-    // Reconstruct camera-relative worldspace position (camera at origin).
-    float2 uv = input.Position.xy * SharedData::BufferDim.zw;
-    float4 posCS = float4(2.0 * float2(uv.x, 1.0 - uv.y) - 1.0, input.Position.z, 1.0);
-    float4 posWS = mul(FrameBuffer::CameraViewProjInverse, posCS);
-    posWS.xyz /= posWS.w;
+		const Raindrop::NearDrop drop = Raindrop::GetNearDrop(raindropNormal, input.RaindropData, posWS.xyz, frontFace);
 
-    // Build worldspace TBN from screen-space derivatives. The billboard is camera-aligned,
-    // so dPdx/dPdy lie in the billboard plane along screen X/Y.
-    float3 T = normalize(ddx(posWS.xyz));
-    float3 N = normalize(cross(T, -ddy(posWS.xyz)));
-    float3 B = cross(N, T);
-    float3x3 TBN = float3x3(T, B, N);
+		// Without Dynamic Cubemaps the drops reflect the weather's sky and ground, as they refract it below
+#		if defined(DYNAMIC_CUBEMAPS)
+		float3 reflectColor = ColorManagement::SceneToLinear(DynamicCubemaps::EnvReflectionsTexture.SampleLevel(SampSourceTexture, drop.reflectDir, 0).xyz);
+#		else
+		float3 reflectColor = Raindrop::BackgroundLight(drop.reflectDir, SampSourceTexture, SharedData::realRainSettings.RainContrast);
+#		endif
+		// The env cubemap doesn't follow the weather, so the view through the drop is built from the weather's light: sky
+		// through the haze, and ground at the distance a ray from eye height reaches it. Steep rays hit ground a few metres
+		// away with almost no haze, which gives drops their dark band; shallow rays hit it far off and take the haze's light.
+		const float contrast = SharedData::realRainSettings.RainContrast;
+		float3 refractColor = Raindrop::BackgroundLight(drop.refractDir, SampSourceTexture, contrast);
+#		if defined(PHYSICAL_SKY) || defined(EXP_HEIGHT_FOG)
+		if (SharedData::PostWaterComposite && (Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InWorld) &&
+			!(Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InReflection)) {
+			const ViewAtmosphere::Medium backdrop = ViewMedium::SampleViewMedium(posWS.xyz, uv, SampSourceTexture, true);
+			const float backdropDistance = ViewAtmosphere::Enabled() ? ViewAtmosphere::Data[0].grids[2].depth.y : length(posWS.xyz);
+			const float skyShare = smoothstep(-Raindrop::HorizonBlend, Raindrop::HorizonBlend, drop.refractDir.z);
+			const float3 skyBehind = Raindrop::BackgroundLight(float3(0.0, 0.0, 1.0), SampSourceTexture) * backdrop.transmittance + backdrop.luminance;
+			// Haze taken as uniform along the backdrop ray: the ground ray gets its length's share of the transmittance and in-scatter
+			const float groundShare = saturate(Raindrop::GroundViewHeight / (max(-drop.refractDir.z, 0.01) * max(backdropDistance, 1.0)));
+			const float3 groundTransmittance = exp2(log2(max(backdrop.transmittance, 1e-4)) * groundShare);
+			const float3 groundHaze = saturate((1.0 - groundTransmittance) / max(1.0 - backdrop.transmittance, 1e-4));
+			const float3 groundBehind = Raindrop::BackgroundLight(float3(0.0, 0.0, -1.0), SampSourceTexture) * groundTransmittance + backdrop.luminance * groundHaze;
+			refractColor = max(lerp(groundBehind, skyBehind, Raindrop::ContrastShare(skyShare, contrast)), 0.0);
+		}
+#		endif
 
-    float3 normalTS = normalize(raindropNormal.xyz * 2.0 - 1.0);
-    float3 normalWS = normalize(mul(normalTS, TBN));
+		// The env cubemap only carries faint bounce light, so lights are shaded on the drop directly
+		// Sun reflection only, no transmission: the cloud shadow volume is too soft to block the sun's glow through drops under overcast
+		float3 directLighting = Raindrop::ShadeDrop(drop, ColorManagement::SceneToLinear(GetDirLightColor(posWS.xyz)), SharedData::DirLightDirection.xyz, LightDisk::DirectionalSource(), 0.0);
+#		if defined(PHYSICAL_SKY) && defined(RAIN)
+		const float3 lightningPosition = posWS.xyz + FrameBuffer::CameraPosAdjust.xyz;
+		[unroll] for (uint emitter = 0u; emitter < 2u; ++emitter)
+		{
+			const float3 lightningDirection = normalize(Lightning::Emitter(emitter).xyz - lightningPosition);
+			directLighting += Raindrop::ShadeDrop(drop, Lightning::IncidentFrom(emitter, lightningPosition), lightningDirection);
+		}
+#		endif
+		directLighting += Raindrop::ListedLighting(drop, posWS.xyz);
 
-	if (frontFace)
-		normalWS = -normalWS;
-
-    float3 V = normalize(-posWS.xyz);
-    float NdotV = saturate(dot(normalWS, V));
-    float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
-
-    float3 reflectDir = reflect(-V, normalWS);
-    float3 refractDir = refract(-V, normalWS, 1.0 / 1.33);
-    if (dot(refractDir, refractDir) < 1e-4)
-        refractDir = -V;
-
-    float3 reflectColor = Color::IrradianceToLinear(DynamicCubemaps::EnvReflectionsTexture.SampleLevel(SampSourceTexture, reflectDir, 0).xyz);
-    float3 refractColor = Color::IrradianceToLinear(DynamicCubemaps::EnvReflectionsTexture.SampleLevel(SampSourceTexture, refractDir, 0).xyz);
-
-    psout.Color.xyz = Color::IrradianceToGamma(lerp(refractColor, reflectColor, fresnel));
-    psout.Color.w = alpha;
-    psout.Normal = float4(0, 1, 0, alpha);
-    return psout;
-}
+		psout.Color.xyz = ColorManagement::LinearToScene(refractColor * drop.transmittance + reflectColor * drop.fresnel + directLighting);
+#		if defined(PHYSICAL_SKY) || defined(EXP_HEIGHT_FOG)
+		// Rain draws after the view medium composite, so apply the fog and cloud in front of each drop, as Effect.hlsl does
+		if (SharedData::PostWaterComposite && (Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InWorld) &&
+			!(Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InReflection)) {
+			const ViewAtmosphere::Medium medium = ViewMedium::SampleViewMedium(posWS.xyz, uv, SampSourceTexture);
+			psout.Color.xyz = ColorManagement::SceneColor::ScaleAndAddLinear(psout.Color.xyz, medium.transmittance, medium.luminance);
+		}
+#		endif
+		psout.Color.w = drop.alpha;
+		psout.Normal = float4(0, 1, 0, drop.alpha);
+		psout.Color.rgb = PreExposure::EncodeScene(psout.Color.rgb);
+		return psout;
+	}
 #	endif
 
 	float4 sourceColor = TexSourceTexture.Sample(SampSourceTexture, input.TexCoord0);
-	float4 baseColor = input.Color * sourceColor;
-	baseColor.xyz = Color::Diffuse(baseColor.xyz);
+	float4 baseColor;
+#	if defined(GRAYSCALE_TO_COLOR)
+	baseColor = input.Color * sourceColor;
+#	else
+	baseColor.xyz = input.Color.xyz * Color::Albedo(ColorManagement::TextureToWorking(sourceColor.xyz));
+	baseColor.w = input.Color.w * sourceColor.w;
+#	endif
 #	if defined(GRAYSCALE_TO_COLOR)
 	float3 grayScaleColor =
 		TexGrayscaleTexture.Sample(SampGrayscaleTexture, float2(sourceColor.y, input.Color.x)).xyz;
-	baseColor.xyz = grayScaleColor;
+	baseColor.xyz = ColorManagement::TextureToWorking(grayScaleColor);
 #	endif
 #	if defined(GRAYSCALE_TO_ALPHA)
 	float grayScaleAlpha =
@@ -329,58 +470,31 @@ if (SharedData::enbSettings.EnableRain) {
 	baseColor.w = grayScaleAlpha;
 #	endif
 
+#	if defined(ENVCUBE)
 	float3 propertyColor = 0.0;
 
-	float2 uv = input.Position.xy * SharedData::BufferDim.zw;
+	float2 uv = FrameBuffer::GetDynamicResolutionUnadjustedScreenPosition(input.Position.xy * SharedData::BufferDim.zw);
 
 	float4 positionWS = float4(2 * float2(uv.x, -uv.y + 1) - 1, input.Position.z, 1);
 	positionWS = mul(FrameBuffer::CameraViewProjInverse, positionWS);
 	positionWS.xyz = positionWS.xyz / positionWS.w;
 
-	float unusedDetailedShadow;
-	float3 dirLightColor = SharedData::DirLightColor.xyz * ShadowSampling::GetLightingShadow(positionWS.xyz, unusedDetailedShadow);
+	float3 dirLightColor = GetDirLightColor(positionWS.xyz);
+#		if defined(PHYSICAL_SKY) && defined(RAIN)
+	dirLightColor = ColorManagement::SceneColor::ScaleAndAddLinear(dirLightColor, 1.0, Lightning::Incident(positionWS.xyz + FrameBuffer::CameraPosAdjust.xyz) * (1.0 / 3.14159265));
+#		endif
 	float3 ambientColor = max(0, SharedData::GetAmbient(float3(0, 0, 1)));
-#	if defined(IBL)
+#		if defined(IBL)
 	if (SharedData::iblSettings.EnableIBL) {
-		ambientColor = ImageBasedLighting::GetDiffuseIBL(ambientColor, float3(0, 0, -1));
+		ambientColor = ImageBasedLighting::GetDiffuseIBL(ambientColor, float3(0, 0, -1), positionWS.xyz);
 	}
-#	endif
+#		endif
 
 	propertyColor += dirLightColor;
 	propertyColor += ambientColor;
-
-#	if defined(LIGHT_LIMIT_FIX)
-	uint lightCount = 0;
-	{
-		float3 viewPosition = FrameBuffer::WorldToView(positionWS.xyz);
-		float2 screenUV = FrameBuffer::ViewToUV(viewPosition);
-
-		uint clusterIndex = 0;
-		if (LightLimitFix::GetClusterIndex(screenUV, viewPosition.z, clusterIndex)) {
-			lightCount = LightLimitFix::lightGrid[clusterIndex].lightCount;
-			uint lightOffset = LightLimitFix::lightGrid[clusterIndex].offset;
-			[loop] for (uint i = 0; i < lightCount; i++)
-			{
-				uint clusteredLightIndex = LightLimitFix::lightList[lightOffset + i];
-				LightLimitFix::Light light = LightLimitFix::lights[clusteredLightIndex];
-				if (LightLimitFix::IsLightIgnored(light) || light.lightFlags & LightLimitFix::LightFlags::Shadow) {
-					continue;
-				}
-				float3 lightDirection = light.positionWS.xyz - positionWS.xyz;
-				float lightDist = length(lightDirection);
-
-#		if defined(ISL)
-				float intensityMultiplier = InverseSquareLighting::GetAttenuation(lightDist, light);
-#		else
-				float intensityFactor = saturate(lightDist / (light.radius * POINT_LIGHT_FALLOFF_RADIUS_SCALE));
-				float intensityMultiplier = 1 - intensityFactor * intensityFactor;
-#		endif
-
-				float3 lightColor = light.color.xyz * intensityMultiplier;
-				propertyColor += lightColor;
-			}
-		}
-	}
+	AddPointLighting(positionWS.xyz, propertyColor);
+#	else
+	float3 propertyColor = ColorScale;
 #	endif
 
 	psout.Color.xyz = propertyColor * baseColor.xyz;
@@ -388,6 +502,17 @@ if (SharedData::enbSettings.EnableRain) {
 	psout.Normal.w = baseColor.w;
 	psout.Normal.xyz = float3(0, 1, 0);
 
+#	if defined(ENABLE_LL)
+	if (!Permutation::RenderToUI || (Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InReflection)) {
+#		if !defined(ENVCUBE)
+		if (Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::SourceAlphaBlend)
+#		endif
+			psout.Color.w = pow(saturate(psout.Color.w), TransferFunctions::GAME_GAMMA);
+	}
+	if (Permutation::RenderToUI && !(Permutation::ExtraShaderDescriptor & Permutation::ExtraFlags::InReflection))
+		psout.Color.rgb = ColorManagement::WorkingToUI(psout.Color.rgb);
+#	endif
+	psout.Color.rgb = PreExposure::EncodeScene(psout.Color.rgb);
 	return psout;
 }
 #endif

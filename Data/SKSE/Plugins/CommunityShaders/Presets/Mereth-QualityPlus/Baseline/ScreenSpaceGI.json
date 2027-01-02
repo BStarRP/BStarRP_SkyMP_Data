@@ -1,0 +1,10 @@
+{
+	"Enabled": true,
+	"EnableGI": true,
+	"EnableExperimentalSpecularGI": false,
+	"GIStrength": 0.28,
+	"ResolutionMode": 0,
+	"NumSlices": 4,
+	"NumSteps": 8,
+	"MaxAccumFrames": 16
+}

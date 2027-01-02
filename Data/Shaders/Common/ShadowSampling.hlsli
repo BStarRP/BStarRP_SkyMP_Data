@@ -1,7 +1,7 @@
 #ifndef __SHADOW_SAMPLING_DEPENDENCY_HLSL__
 #define __SHADOW_SAMPLING_DEPENDENCY_HLSL__
 
-#include "Common/Color.hlsli"
+#include "Common/ColorManagement.hlsli"
 #include "Common/Math.hlsli"
 #include "Common/Random.hlsli"
 #include "Common/SharedData.hlsli"
@@ -29,6 +29,9 @@ struct DirectionalShadowLightData
 	column_major float4x4 InvShadowProj[2];
 	float2 EndSplitDistances;
 	float2 StartSplitDistances;
+	float DistantEndSplit;
+	uint3 _pad0;
+	column_major float4x4 DistantShadowProj;
 };
 
 StructuredBuffer<DirectionalShadowLightData> DirectionalShadowLights : register(t98);
@@ -39,7 +42,6 @@ StructuredBuffer<DirectionalShadowLightData> DirectionalShadowLights : register(
 
 namespace ShadowSampling
 {
-	static const float MinDirectionalLightMultiplier = 1e-5;
 	static const float3 LightingSampleNormal = float3(0, 0, 1);
 	static const float3 ImageBasedLightingNormal = float3(0, 0, -1);
 
@@ -81,23 +83,53 @@ namespace ShadowSampling
 		float3 endPosition = positionWS + viewDirection * viewRayLength;
 #endif
 
+#if defined(EFFECT)
 		float totalRayLength = distance(endPosition, startPosition);
-
 		const float stepSize = 32.0;  // Fixed step size in world units
-
 		uint sampleCount = clamp(uint(totalRayLength / stepSize + 0.5), 1, 4);
+#else
+		// Water's ray is always 128 units, four 32-unit steps: a constant count unrolls the loop so its lookups overlap.
+		const uint sampleCount = 4;
+#endif
 		float rcpSampleCount = rcp(sampleCount);
 
 		float noise = Random::InterleavedGradientNoise(screenPosition, SharedData::FrameCount);
+
+#if !defined(EFFECT)
+		const bool worldShadows = !(SharedData::InInterior || SharedData::HideSky || SharedData::InMapMenu);
+		// Cloud shadows are sky-scale and do not change along a ray this short: one lookup at its middle (GetWorldShadow).
+		float cloudShadow = 1.0;
+#	if defined(CLOUD_SHADOWS)
+		if (worldShadows)
+			cloudShadow = CloudShadows::GetCloudShadowMult((startPosition + endPosition) * 0.5, LinearSampler);
+#	endif
+
+#	if defined(TERRAIN_SHADOWS)
+		// Water's 128-unit ray spans about one heightmap texel: one column lookup at its middle serves every step's height.
+		TerrainShadows::ShadowColumn terrainColumn = TerrainShadows::GetShadowColumn((startPosition.xy + endPosition.xy) * 0.5 + SharedData::GetWorldEyePosition().xy, LinearSampler);
+		terrainColumn.lit = terrainColumn.lit || !worldShadows;
+#	endif
+#endif
 
 		float worldShadow = 0.0;
 		for (uint i = 0; i < sampleCount; i++) {
 			float t = (float(i) + noise) * rcpSampleCount;
 			float3 sampledPositionWS = lerp(endPosition, startPosition, t);
-			float worldShadowSample = ShadowSampling::GetWorldShadow(sampledPositionWS, FrameBuffer::CameraPosAdjust.xyz);
+#if defined(EFFECT)
+			float worldShadowSample = ShadowSampling::GetWorldShadow(sampledPositionWS, SharedData::GetWorldEyePosition());
+#else
+			float worldShadowSample = 1.0;
+#	if defined(TERRAIN_SHADOWS)
+			worldShadowSample = TerrainShadows::GetColumnShadow(terrainColumn, sampledPositionWS.z + SharedData::GetWorldEyePosition().z);
+#	endif
+#endif
 			surfaceShadow = worldShadowSample;
 			worldShadow += worldShadowSample;
 		}
+#if !defined(EFFECT)
+		worldShadow *= cloudShadow;
+		surfaceShadow *= cloudShadow;
+#endif
 
 		if (worldShadow == 0.0 && surfaceShadow == 0.0)
 			return 0.0;
@@ -136,16 +168,16 @@ namespace ShadowSampling
 
 	float3 GetRawAmbientLighting()
 	{
-		return max(0, SharedData::GetAmbient(LightingSampleNormal));
+		return Color::Ambient(max(0, SharedData::GetAmbient(LightingSampleNormal)));
 	}
 
-	float3 GetAmbientLighting()
+	float3 GetAmbientLighting(float3 positionMS)
 	{
 		float3 ambientColor = GetRawAmbientLighting();
 
 #if defined(IBL)
 		if (SharedData::iblSettings.EnableIBL) {
-			ambientColor = ImageBasedLighting::GetDiffuseIBL(ambientColor, ImageBasedLightingNormal);
+			ambientColor = ImageBasedLighting::GetDiffuseIBL(ambientColor, ImageBasedLightingNormal, positionMS);
 		}
 #endif
 
@@ -154,18 +186,16 @@ namespace ShadowSampling
 
 	float3 GetDirectionalLighting()
 	{
-		float llDirLightMult = (SharedData::linearLightingSettings.enableLinearLighting && !SharedData::linearLightingSettings.isDirLightLinear) ? SharedData::linearLightingSettings.dirLightMult : 1.0f;
-		return Color::DirectionalLight(SharedData::DirLightColor.xyz / max(llDirLightMult, MinDirectionalLightMultiplier), SharedData::linearLightingSettings.isDirLightLinear) * llDirLightMult;
+		return Color::DirectionalLight(SharedData::DirLightColor.xyz);
 	}
 
-	float3 GetSceneLightingColor()
+	float3 GetSceneLightingColor(float3 positionMS)
 	{
-		return GetAmbientLighting() + GetDirectionalLighting();
+		return GetAmbientLighting(positionMS) + GetDirectionalLighting();
 	}
 
-	void ExtractLighting(float3 inputColor, out float3 dirColor, out float3 ambientColor)
+	void ExtractLightingWithAmbient(float3 inputColor, float3 ambientColorAmb, out float3 dirColor, out float3 ambientColor)
 	{
-		float3 ambientColorAmb = GetAmbientLighting();
 		float3 dirLightColorDir = GetDirectionalLighting();
 
 		float inputLuma = Color::RGBToLuminance(inputColor);
@@ -181,6 +211,11 @@ namespace ShadowSampling
 
 		dirColor = dirLightColorAmb;
 		ambientColor = ambientColorAmb;
+	}
+
+	void ExtractLighting(float3 inputColor, float3 positionMS, out float3 dirColor, out float3 ambientColor)
+	{
+		ExtractLightingWithAmbient(inputColor, GetAmbientLighting(positionMS), dirColor, ambientColor);
 	}
 }
 

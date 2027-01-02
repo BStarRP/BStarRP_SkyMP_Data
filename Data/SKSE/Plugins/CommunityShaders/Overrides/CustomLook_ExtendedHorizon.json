@@ -1,0 +1,11 @@
+{
+	"Enabled": true,
+	"WaterSkirtRadius": 1048576,
+	"WaterSkirtRimQuality": 1,
+	"_metadata": {
+		"modName": "Mereth Standard",
+		"enabled": true,
+		"version": "2.2.3",
+		"description": "Extend distant ocean water in Skyrim and Solstheim."
+	}
+}

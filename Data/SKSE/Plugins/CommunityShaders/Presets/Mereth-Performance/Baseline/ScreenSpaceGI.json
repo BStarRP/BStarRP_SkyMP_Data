@@ -1,0 +1,9 @@
+{
+	"Enabled": false,
+	"EnableGI": false,
+	"ResolutionMode": 2,
+	"NumSlices": 3,
+	"NumSteps": 6,
+	"MaxAccumFrames": 8,
+	"EnableExperimentalSpecularGI": false
+}

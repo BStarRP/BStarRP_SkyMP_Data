@@ -13,3 +13,4 @@
 *.NIF filter=lfs diff=lfs merge=lfs -text
 *.tri filter=lfs diff=lfs merge=lfs -text
 *.TRI filter=lfs diff=lfs merge=lfs -text
+Data/SKSE/Plugins/CommunityShaders.pdb filter=lfs diff=lfs merge=lfs -text

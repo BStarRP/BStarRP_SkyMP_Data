@@ -9,14 +9,11 @@
  *     use the last -dev Summary.
  *   - No Summary text ⇒ omit the section. Do not repeat the previous release.
  *   - If the resolved Summary matches the previous update's Summary, omit it.
- *   - Prod promote still rolls up / organizes Changes from -dev entries since
- *     last prod.
+ *   - A matching # Patch X.Y.Z on production uses the edited summary and changes only.
  *
  * Changes:
- *   - Dev: flat list (no category headings / sorting).
- *   - Prod: organized alphabetically
- *     (Added→Fixed→Improved→Removed→Reworked→Updated→Other) when prefixes exist;
- *     otherwise flat.
+ *   - Preserve ### headings and per-bullet [Topic] labels in dev, direct prod and promoted notes.
+ *   - Without topics, keep dev flat and group prod by opening verb.
  *
  * Usage:
  *   node scripts/build-release-notes.js \
@@ -93,30 +90,41 @@ function parsePatchNotesFile(text) {
     changesBody = raw.replace(SUMMARY_BLOCK_RE, '').trim();
   }
 
-  const bullets = extractBullets(changesBody);
+  const bullets = dedupeBullets(extractBullets(changesBody));
   return { summary, changesBody, bullets, raw };
 }
 
 function extractBullets(text) {
-  const lines = String(text || '').split(/\r?\n/);
   const bullets = [];
-  for (const line of lines) {
-    const m = line.match(/^\s*[-*]\s+(.+)$/);
-    if (m) bullets.push(m[1].trim());
+  let section = '';
+  for (const line of text.split(/\r?\n/)) {
+    const heading = line.match(/^\s*###\s+(.+)$/);
+    if (heading) {
+      section = heading[1].trim();
+      continue;
+    }
+    const item = line.match(/^\s*[-*]\s+(.+)$/);
+    if (!item) continue;
+    const content = item[1].trim().replace(/\s+/g, ' ');
+    if (!content) continue;
+    const tag = content.match(/^\[([^\]]+)\]\s+(.+)$/);
+    if (tag && !/^(?:x|\s)$/i.test(tag[1])) {
+      bullets.push({ section: tag[1].trim(), text: tag[2] });
+    } else {
+      bullets.push({ section, text: content });
+    }
   }
   return bullets;
 }
 
 function dedupeBullets(bullets) {
-  const seen = new Set();
-  const out = [];
-  for (const b of bullets) {
-    const key = b.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push(b.replace(/\s+/g, ' ').trim());
+  const unique = new Map();
+  for (const bullet of bullets) {
+    const key = bullet.text.toLowerCase();
+    const previous = unique.get(key);
+    if (!previous || (!previous.section && bullet.section)) unique.set(key, bullet);
   }
-  return out;
+  return [...unique.values()];
 }
 
 /** Preferred player-facing order. */
@@ -139,90 +147,41 @@ function classifyBullet(raw) {
   return { category: 'Other', rest: cleaned.toLowerCase(), display: cleaned };
 }
 
-/**
- * Dedupe, group alphabetically (Added → Fixed → Improved → Removed → Reworked → Updated → Other),
- * sort alphabetically within each group.
- */
-function organizeBullets(bullets) {
-  const deduped = dedupeBullets(bullets);
-  const buckets = {
-    Added: [],
-    Fixed: [],
-    Improved: [],
-    Removed: [],
-    Reworked: [],
-    Updated: [],
-    Other: []
-  };
-  for (const b of deduped) {
-    const c = classifyBullet(b);
-    buckets[c.category].push(c);
+function groupChanges(bullets, organize) {
+  const groups = new Map();
+  if (bullets.some(b => b.section)) {
+    const topics = Map.groupBy(bullets, ({ section }) => {
+      const name = section.replace(/^\p{Extended_Pictographic}[^\p{L}\p{N}\s]*\s+/u, '');
+      return (name || 'Other').replace(/\s+/g, ' ').toLowerCase();
+    });
+    for (const entries of topics.values()) {
+      groups.set(entries[0].section || 'Other', entries.map(b => b.text));
+    }
+    return groups;
   }
-  const ordered = [];
-  for (const cat of [...CHANGE_CATEGORIES, 'Other']) {
-    buckets[cat].sort((a, b) => a.rest.localeCompare(b.rest));
-    for (const item of buckets[cat]) ordered.push(item.display);
+
+  const flat = new Map([['', bullets.map(b => b.text)]]);
+  if (!organize) return flat;
+  const items = bullets.map(b => classifyBullet(b.text));
+  if (items.every(item => item.category === 'Other')) return flat;
+  for (const category of [...CHANGE_CATEGORIES, 'Other']) {
+    const matching = items.filter(item => item.category === category);
+    if (!matching.length) continue;
+    matching.sort((a, b) => a.rest.localeCompare(b.rest));
+    groups.set(category, matching.map(item => item.display));
   }
-  return ordered;
+  return groups;
 }
 
-/**
- * @param {string} summary
- * @param {string[]} bullets
- * @param {{ organize?: boolean }} [opts]
- *   organize=false → flat list (dev). organize=true → category sort; headings only if prefixes exist.
- */
-function formatNotes(summary, bullets, opts = {}) {
-  const organize = !!opts.organize;
-  const list = organize ? organizeBullets(bullets) : dedupeBullets(bullets);
+function formatNotes(summary, bullets, { organize }) {
   const parts = ['# Patch notes', ''];
-  const summaryText = String(summary || '').trim();
-  if (summaryText) {
-    parts.push('**Summary**', '', summaryText, '');
-  }
+  if (summary) parts.push('**Summary**', '', summary.trim(), '');
   parts.push('## Changes');
-  if (!list.length) {
-    parts.push('');
-    return parts.join('\n');
+  for (const [title, items] of groupChanges(bullets, organize)) {
+    if (title) parts.push('', `### ${title}`, '');
+    for (const text of items) parts.push(`- ${text}`);
   }
-
-  if (!organize) {
-    for (const b of list) parts.push(`- ${b}`);
-    parts.push('');
-    return parts.join('\n');
-  }
-
-  // Prod: alphabetical categories, then Other for unprefixed.
-  // If NOTHING has a known prefix, stay flat — no ### Other / empty category headings.
-  const byCat = {
-    Added: [],
-    Fixed: [],
-    Improved: [],
-    Removed: [],
-    Reworked: [],
-    Updated: [],
-    Other: []
-  };
-  for (const b of list) {
-    byCat[classifyBullet(b).category].push(b);
-  }
-  const hasCats = CHANGE_CATEGORIES.some((c) => byCat[c].length > 0);
-  if (!hasCats) {
-    for (const b of list) parts.push(`- ${b}`);
-    parts.push('');
-    return parts.join('\n');
-  }
-  for (const cat of CHANGE_CATEGORIES) {
-    if (!byCat[cat].length) continue;
-    parts.push('', `### ${cat}`);
-    for (const b of byCat[cat]) parts.push(`- ${b}`);
-  }
-  if (byCat.Other.length) {
-    parts.push('', '### Other');
-    for (const b of byCat.Other) parts.push(`- ${b}`);
-  }
-  parts.push('');
-  return parts.join('\n');
+  return parts.join('\n') + '\n';
 }
 
 /**
@@ -251,8 +210,8 @@ function collectDevBulletsSinceProd(changelog, latestProdVersion) {
   // Two dev releases described the same bridge. Keep the specific wording
   // only when both entries are in this promotion.
   const unique = dedupeBullets(bullets);
-  const oldBridge = unique.indexOf("Updated the bridge at Robber's Gorge.");
-  if (oldBridge !== -1 && unique.includes('Rebuilt the bridge outside Robber’s Gorge.')) {
+  const oldBridge = unique.findIndex(b => b.text === "Updated the bridge at Robber's Gorge.");
+  if (oldBridge !== -1 && unique.some(b => b.text === 'Rebuilt the bridge outside Robber’s Gorge.')) {
     unique.splice(oldBridge, 1);
   }
   return {
@@ -407,6 +366,7 @@ if (!VERSION) {
 
 const fileText = fs.existsSync(NOTES_FILE) ? fs.readFileSync(NOTES_FILE, 'utf8') : '';
 const parsedFile = parsePatchNotesFile(fileText);
+const finalNotes = CHANNEL === 'prod' && fileText.trimStart().split('\n', 1)[0].trim() === `# Patch ${VERSION}`;
 
 let changelog = null;
 if (fs.existsSync(DEV_CHANGELOG)) {
@@ -431,7 +391,10 @@ const previousSummaryForDedupe =
 let outText;
 let mode;
 
-if (CHANNEL === 'prod' && PROMOTED) {
+if (finalNotes && parsedFile.bullets.length) {
+  mode = 'final';
+  outText = formatNotes(parsedFile.summary, parsedFile.bullets, { organize: false });
+} else if (CHANNEL === 'prod' && PROMOTED) {
   mode = 'promote-rollup';
   const sinceProd = LATEST_PROD || '0.0.0';
   const collected = changelog
@@ -457,7 +420,7 @@ if (CHANNEL === 'prod' && PROMOTED) {
   outText = formatNotes(summary, bullets, { organize: true });
   console.log(
     `Promote rollup: ${collected.releases.length} -dev release(s) since prod ${sinceProd}; ` +
-      `${organizeBullets(bullets).length} change bullet(s) organized; summary from ${summarySource}`
+      `${bullets.length} change bullet(s) organized; summary from ${summarySource}`
   );
   if (!summary) {
     console.log('No summary — omitting **Summary** section from prod notes');
@@ -487,14 +450,14 @@ if (CHANNEL === 'prod' && PROMOTED) {
   );
   outText = formatNotes(summary, parsedFile.bullets, { organize: true });
   console.log(
-    `Prod organize: ${organizeBullets(parsedFile.bullets).length} change bullet(s); summary from ${summarySource}`
+    `Prod organize: ${parsedFile.bullets.length} change bullet(s); summary from ${summarySource}`
   );
   if (!summary) {
     console.log('No summary — omitting **Summary** section');
   }
 } else {
-  mode = 'dev-flat';
-  // Dev: flat Changes; Summary from patch-notes.md (never repeat previous)
+  mode = 'dev';
+  // Dev: keep authored order; Summary from patch-notes.md (never repeat previous)
   if (!parsedFile.bullets.length) {
     console.warn(
       'Warning: patch-notes.md has no ## Changes bullets for',
@@ -512,7 +475,7 @@ if (CHANNEL === 'prod' && PROMOTED) {
   );
   outText = formatNotes(summary, parsedFile.bullets, { organize: false });
   console.log(
-    `Dev flat list: ${dedupeBullets(parsedFile.bullets).length} change bullet(s); summary from ${summarySource}`
+    `Dev notes: ${parsedFile.bullets.length} change bullet(s); summary from ${summarySource}`
   );
   if (!summary) {
     console.log('No summary — omitting **Summary** section');

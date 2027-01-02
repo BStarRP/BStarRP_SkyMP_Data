@@ -2,7 +2,7 @@ namespace GrassCollision
 {
 	Texture2D<float4> Collision : register(t100);
 
-	cbuffer GrassCollisionPerFrame : register(b5)
+	cbuffer GrassCollisionPerFrame : register(b11)
 	{
 		float2 PosOffset;   // cell origin in camera space
 		uint2 ArrayOrigin;  // xy: array origin (clipmap wrapping)
@@ -19,17 +19,23 @@ namespace GrassCollision
 	const static float CELL_SIZE = WORLD_SIZE / TEXTURE_SIZE;
 	const static float2 ZRANGE = float2(2048.0, -2048.0);
 
-	float ProceduralAnimation(float x, float distanceFromCenter)
+	float ProceduralAnimation(float x, float distanceFromCenter, bool smoothRecovery, float recoveryRate)
 	{
 		float fadeRate = 250;
 		x /= fadeRate;
 		x /= distanceFromCenter;
 		x *= 100;
+
+		if (smoothRecovery) {
+			float recovery = exp(-max(x, 0.0) * recoveryRate);
+			return recovery * recovery * (3.0 - 2.0 * recovery);
+		}
+
 		float frequency = 4 * Math::PI;
 		return cos(x * frequency) * exp(-x * 4);
 	}
 
-	void GetCollision(float3 worldPosition, float maximumDepth, float distanceFromCenter, out float collisionHeights, out float collisionAmount, out float previousCollisionHeights, out float previousCollisionAmount)
+	void GetCollision(float3 worldPosition, float maximumDepth, float distanceFromCenter, bool smoothRecovery, float recoveryRate, out float collisionHeights, out float collisionAmount, out float previousCollisionHeights, out float previousCollisionAmount)
 	{
 		float2 positionMSAdjusted = worldPosition.xy - PosOffset.xy;
 		float2 uv = positionMSAdjusted / WORLD_SIZE + .5;
@@ -68,10 +74,16 @@ namespace GrassCollision
 				collisionSample = lerp(ZRANGE.x, ZRANGE.y, collisionSample);
 
 				collisionHeights += collisionSample.x * w;
-				collisionAmount += max(0, min(maximumDepth, worldPosition.z - collisionSample.x)) * ProceduralAnimation(collisionSample.y - collisionSample.x, distanceFromCenter) * w;
+				const float penetration = max(0, min(maximumDepth, worldPosition.z - collisionSample.x));
+				[branch] if (penetration > 0.0)
+					collisionAmount += penetration * ProceduralAnimation(collisionSample.y - collisionSample.x, distanceFromCenter, smoothRecovery, recoveryRate) * w;
 
+#if !defined(GRASS_COLLISION_CURRENT_ONLY)
 				previousCollisionHeights += collisionSample.z * w;
-				previousCollisionAmount += max(0, min(maximumDepth, worldPosition.z - collisionSample.z)) * ProceduralAnimation(collisionSample.w - collisionSample.z, distanceFromCenter) * w;
+				const float previousPenetration = max(0, min(maximumDepth, worldPosition.z - collisionSample.z));
+				[branch] if (previousPenetration > 0.0)
+					previousCollisionAmount += previousPenetration * ProceduralAnimation(collisionSample.w - collisionSample.z, distanceFromCenter, smoothRecovery, recoveryRate) * w;
+#endif
 
 				wsum += w;
 			}
@@ -79,29 +91,33 @@ namespace GrassCollision
 		if (wsum > 0.0) {
 			collisionHeights /= wsum;
 			collisionAmount /= wsum;
+#if !defined(GRASS_COLLISION_CURRENT_ONLY)
 			previousCollisionHeights /= wsum;
 			previousCollisionAmount /= wsum;
+#endif
 		} else {
 			collisionHeights = TEXTURE_SIZE;
 			collisionAmount = 0.0;
+#if !defined(GRASS_COLLISION_CURRENT_ONLY)
 			previousCollisionHeights = TEXTURE_SIZE;
 			previousCollisionAmount = 0.0;
+#endif
 		}
 	}
 
 	float3 ComputeNormalFromHeights(float h0, float hX, float hY, float delta)
 	{
-		float3 tangentX = float3(delta, 0, hX - h0);
-		float3 tangentY = float3(0, delta, hY - h0);
-		float3 crossProd = cross(tangentX, tangentY) * float3(1.0, 1.0, 0.1);
+		float3 tangentX = float3(2.0 * delta, delta, hX - h0);
+		float3 tangentY = float3(delta, 2.0 * delta, hY - h0);
+		float3 crossProd = cross(tangentX, tangentY) * float3(1.0, 1.0, 0.1 / 3.0);
 
 		float lenSq = dot(crossProd, crossProd);
 		return lenSq > 1e-12 ? -crossProd * rsqrt(lenSq) : float3(0, 0, -1);
 	}
 
-	void ComputeCollision(float3 worldPosition, float maximumDepth, float distanceFromCenter, float delta, out float3 collision, out float3 previousCollision)
+	void ComputeCollision(float3 worldPosition, float maximumDepth, float distanceFromCenter, float delta, bool smoothRecovery, float recoveryRate, out float3 collision, out float3 previousCollision)
 	{
-		// Sample collision at three points forming a small triangle
+		// Three samples estimate the collision surface normal.
 		float collisionCenter;
 		float collisionX;
 		float collisionY;
@@ -118,58 +134,69 @@ namespace GrassCollision
 		float previousCollisionXAmount;
 		float previousCollisionYAmount;
 
-		GetCollision(worldPosition + float3(-delta, -delta, 0), maximumDepth, distanceFromCenter, collisionCenter, collisionCenterAmount, previousCollisionCenter, previousCollisionCenterAmount);
-		GetCollision(worldPosition + float3(delta, 0, 0), maximumDepth, distanceFromCenter, collisionX, collisionXAmount, previousCollisionX, previousCollisionXAmount);
-		GetCollision(worldPosition + float3(0, delta, 0), maximumDepth, distanceFromCenter, collisionY, collisionYAmount, previousCollisionY, previousCollisionYAmount);
+		GetCollision(worldPosition + float3(-delta, -delta, 0), maximumDepth, distanceFromCenter, smoothRecovery, recoveryRate, collisionCenter, collisionCenterAmount, previousCollisionCenter, previousCollisionCenterAmount);
+		GetCollision(worldPosition + float3(delta, 0, 0), maximumDepth, distanceFromCenter, smoothRecovery, recoveryRate, collisionX, collisionXAmount, previousCollisionX, previousCollisionXAmount);
+		GetCollision(worldPosition + float3(0, delta, 0), maximumDepth, distanceFromCenter, smoothRecovery, recoveryRate, collisionY, collisionYAmount, previousCollisionY, previousCollisionYAmount);
 
-		// Process current collision
 		float3 currentAmounts = float3(collisionCenterAmount, collisionXAmount, collisionYAmount);
 		float avgCurrentAmount = dot(currentAmounts, float3(1.0, 1.0, 1.0)) / 3.0;
 		collision = ComputeNormalFromHeights(collisionCenter, collisionX, collisionY, delta) * avgCurrentAmount;
 
-		// Process previous collision
+#if !defined(GRASS_COLLISION_CURRENT_ONLY)
 		float3 previousAmounts = float3(previousCollisionCenterAmount, previousCollisionXAmount, previousCollisionYAmount);
 		float avgPreviousAmount = dot(previousAmounts, float3(1.0, 1.0, 1.0)) / 3.0;
 		previousCollision = ComputeNormalFromHeights(previousCollisionCenter, previousCollisionX, previousCollisionY, delta) * avgPreviousAmount;
+#else
+		previousCollision = 0.0;
+#endif
 	}
 
-#ifdef GRASS_OPTIMIZATIONS
-	// Positions arrive camera-relative: instances are already in world space here, so applying World again would double the offset.
-	void GetDisplacedPosition(VS_INPUT input, float3 worldPosition, float3 worldPositionCentre, out float3 displacement, out float3 previousDisplacement)
+	/** @param nearFactor Collision response fade based on camera distance. */
+	void GetDisplacedPosition(float3 worldPosition, float3 worldPositionCentre, float alpha, float nearFactor, bool smoothRecovery, float recoveryRate, out float3 displacement, out float3 previousDisplacement)
 	{
-#else
-	void GetDisplacedPosition(VS_INPUT input, float3 position, out float3 displacement, out float3 previousDisplacement)
-	{
-		float3 worldPosition = mul(World, float4(position.xyz, 1.0)).xyz;
-#endif
-		float nearFactor = smoothstep(2048.0, 0.0, length(worldPosition));
-
-		if (input.Color.w > 0.0 && nearFactor > 0.0) {
-#ifndef GRASS_OPTIMIZATIONS
-			float3 worldPositionCentre = mul(World, float4(input.InstanceData1.xyz, 1.0)).xyz;
-#endif
-			// Limit stretching
+		if (alpha > 0.0 && nearFactor > 0.0) {
+			// Sample near the clump centre to limit stretching.
 			float3 remappedWorldPosition = lerp(worldPosition, worldPositionCentre, float3(0.95, 0.95, 0.0));
 
 			float distanceFromCenter = length(worldPosition - worldPositionCentre) + 0.01;
 			float maximumDepth = worldPosition.z - worldPositionCentre.z;
 
-			// Return base collision
 			float3 collision, previousCollision;
-			ComputeCollision(remappedWorldPosition, maximumDepth, distanceFromCenter, CELL_SIZE, collision, previousCollision);
 
-			// Do not let collision move upwards
+			float collisionDelta = smoothRecovery ? CELL_SIZE * 1.5 : CELL_SIZE;
+			ComputeCollision(remappedWorldPosition, maximumDepth, distanceFromCenter, collisionDelta, smoothRecovery, recoveryRate, collision, previousCollision);
+
 			collision.z = -abs(collision.z);
+#if !defined(GRASS_COLLISION_CURRENT_ONLY)
 			previousCollision.z = -abs(previousCollision.z);
-
-			// Scale grass by wind amount (detect rocks and bottom of some grass)
-			float alpha = saturate(input.Color.w * 10.0);
+#endif
 
 			displacement = collision * alpha * nearFactor * 0.75;
+#if defined(GRASS_COLLISION_CURRENT_ONLY)
+			previousDisplacement = 0.0;
+#else
 			previousDisplacement = previousCollision * alpha * nearFactor * 0.75;
+#endif
 		} else {
 			displacement = 0.0;
 			previousDisplacement = 0.0;
 		}
 	}
+
+#ifdef GRASS_COLLISION_REGULAR_GRASS
+#	ifdef GRASS_OPTIMIZATIONS
+	// Optimized instances are already camera-relative. Do not apply World again.
+	void GetDisplacedPosition(VS_INPUT input, float3 worldPosition, float3 worldPositionCentre, out float3 displacement, out float3 previousDisplacement)
+	{
+		GetDisplacedPosition(worldPosition, worldPositionCentre, saturate(input.Color.w * 10.0), smoothstep(2048.0, 0.0, length(worldPosition)), false, 1.5, displacement, previousDisplacement);
+	}
+#	else
+	void GetDisplacedPosition(VS_INPUT input, float3 position, out float3 displacement, out float3 previousDisplacement)
+	{
+		float3 worldPosition = mul(World, float4(position.xyz, 1.0)).xyz;
+		float3 worldPositionCentre = mul(World, float4(input.InstanceData1.xyz, 1.0)).xyz;
+		GetDisplacedPosition(worldPosition, worldPositionCentre, saturate(input.Color.w * 10.0), smoothstep(2048.0, 0.0, length(worldPosition)), false, 1.5, displacement, previousDisplacement);
+	}
+#	endif
+#endif
 }

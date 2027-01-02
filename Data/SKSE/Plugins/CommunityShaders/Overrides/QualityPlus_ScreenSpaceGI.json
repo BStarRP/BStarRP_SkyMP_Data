@@ -3,14 +3,15 @@
 	"EnableGI": true,
 	"EnableExperimentalSpecularGI": false,
 	"GIStrength": 0.28,
-	"ResolutionMode": 1,
+	"ResolutionMode": 0,
 	"NumSlices": 4,
 	"NumSteps": 8,
 	"MaxAccumFrames": 16,
 	"_metadata": {
 		"modName": "Quality plus (repo preset)",
-		"version": "1.2.0",
-		"description": "Indirect lighting on at low GIStrength (~0.28) plus half-res AO; subtler bounce than vanilla. Disable CustomLook_ScreenSpaceGI when using Quality+.",
-		"enabled": false
+		"version": "2.2.3",
+		"description": "Full-resolution ambient occlusion and indirect lighting.",
+		"enabled": false,
+		"merethManaged": true
 	}
 }

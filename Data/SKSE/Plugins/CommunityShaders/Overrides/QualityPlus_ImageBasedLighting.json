@@ -4,7 +4,8 @@
 	"_metadata": {
 		"modName": "Quality plus (repo preset)",
 		"version": "1.4.0",
-		"description": "IBL off like CustomLook — exteriors/nights stay dark; extra quality comes from SSGI/VL/cubemaps/SSS/etc. Disable CustomLook_ImageBasedLighting when using Quality+.",
-		"enabled": false
+		"description": "IBL off like CustomLook \u2014 exteriors/nights stay dark; extra quality comes from SSGI/VL/cubemaps/SSS/etc. Disable CustomLook_ImageBasedLighting when using Quality+.",
+		"enabled": false,
+		"merethManaged": true
 	}
 }

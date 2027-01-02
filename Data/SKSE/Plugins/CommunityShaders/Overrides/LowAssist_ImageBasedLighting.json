@@ -5,6 +5,7 @@
 		"modName": "Low assist (repo preset)",
 		"version": "1.0.1",
 		"description": "Tier 3 optional: IBL off for headroom; PreserveFogLuminance on to match other tiers. Disable CustomLook_ImageBasedLighting while using this.",
-		"enabled": false
+		"enabled": false,
+		"merethManaged": true
 	}
 }

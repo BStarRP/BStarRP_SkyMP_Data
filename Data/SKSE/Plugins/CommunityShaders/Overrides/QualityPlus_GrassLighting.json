@@ -1,0 +1,9 @@
+{
+	"BasicGrassBrightness": 0.45,
+	"_metadata": {
+		"modName": "Mereth QualityPlus",
+		"enabled": false,
+		"version": "2.2.3",
+		"description": "Keep the grass from washing out in sunlight."
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"Enable": true,
+	"DropDensity": 5,
+	"Layers": true,
+	"Gusts": true,
+	"Curtains": false,
+	"ShellQuality": 0,
+	"ShellDensity": 0.16
+}

@@ -28,11 +28,15 @@ StructuredBuffer<BoundingBoxPacked> CollisionBoundingBoxes : register(t0);
 StructuredBuffer<float4> CollisionInstances : register(t1);
 
 RWTexture2D<float4> Collision : register(u0);
+RWTexture2D<unorm float> CollisionTileMask : register(u1);
 
 groupshared BoundingBoxPacked SharedBoundingBoxes[64];
+groupshared uint SharedTileActive;
 
 [numthreads(8, 8, 1)] void main(
 	uint3 groupId : SV_GroupID, uint3 dispatchThreadId : SV_DispatchThreadID, uint3 groupThreadId : SV_GroupThreadID, uint groupIndex : SV_GroupIndex) {
+	if (groupIndex == 0)
+		SharedTileActive = 0;
 	if (groupIndex < BoundingBoxCount)
 		SharedBoundingBoxes[groupIndex] = CollisionBoundingBoxes[groupIndex];
 
@@ -41,18 +45,21 @@ groupshared BoundingBoxPacked SharedBoundingBoxes[64];
 	const uint TEXTURE_SIZE = 512;
 	const float WORLD_SIZE = 4096;
 	float2 ZRANGE = float2(2048.0, -2048.0);
+	// ProceduralAnimation has decayed by this height gap, about 13 seconds after contact.
+	// A 256-unit instance then moves at most about 0.05 units.
+	const float RECOVERED_GAP = 1320.0;
 
 	uint2 cellID = uint2(max(int2(dispatchThreadId.xy) - ArrayOrigin, 0) % TEXTURE_SIZE);
 
 	float2 cellCentreMS = cellID + 0.5 - TEXTURE_SIZE / 2;
 	cellCentreMS = cellCentreMS / TEXTURE_SIZE * WORLD_SIZE + PosOffset.xy;
 
-	// Check if the cell is newly added
+	// Newly exposed clipmap texels must not reuse stale collision.
 	uint2 validMin = (uint2)max(0, ValidMargin.xy);
 	uint2 validMax = TEXTURE_SIZE - 1 + (uint2)min(0, ValidMargin.xy);
 	bool isValid = all(cellID >= validMin) && all(cellID <= validMax);
 
-	float2 collision = max(ZRANGE.x, ZRANGE.y);
+	float2 collision = float2(ZRANGE.x, ZRANGE.x + RECOVERED_GAP);
 	float2 previousCollision = collision;
 
 	float2 fadeRate = TimeDelta * 100 * float2(0.01, 1.0);
@@ -61,28 +68,22 @@ groupshared BoundingBoxPacked SharedBoundingBoxes[64];
 		previousCollision = Collision[dispatchThreadId.xy].xy;
 		previousCollision = lerp(ZRANGE.x, ZRANGE.y, previousCollision);
 
-		// Apply camera height change
+		// Keep stored heights relative to the current camera.
 		previousCollision += CameraHeightDelta;
 
-		// Temporal decay
 		collision = previousCollision + fadeRate;
 	}
 
 	for (uint i = 0; i < BoundingBoxCount; i++) {
 		BoundingBoxPacked boundingBox = SharedBoundingBoxes[i];
-		// Test high level collision
 		if (all(cellCentreMS >= boundingBox.MinExtent && cellCentreMS <= boundingBox.MaxExtent)) {
-			// Process collision data
 			for (uint j = boundingBox.IndexStart; j < boundingBox.IndexEnd; j++) {
 				float4 collisionInstance = CollisionInstances[j];
 				float radius = collisionInstance.w;
-				// Check if collision can lower the height
 				if (collisionInstance.z - radius < collision.y) {
-					// Get the lowest point of the sphere at this cell position
 					float dist = distance(collisionInstance.xy, cellCentreMS);
-					// Check if we're within the sphere's radius
 					if (dist < radius) {
-						// Get sphere geometry
+						// Use the lower sphere surface at this texel.
 						float heightFromCenter = sqrt(radius * radius - dist * dist);
 						float height = collisionInstance.z - heightFromCenter;
 
@@ -97,8 +98,17 @@ groupshared BoundingBoxPacked SharedBoundingBoxes[64];
 		}
 	}
 
+	// Heights shift with the camera, but their gap does not.
+	if (min(collision.y - collision.x, previousCollision.y - previousCollision.x) < RECOVERED_GAP)
+		InterlockedOr(SharedTileActive, 1u);
+
 	collision = (collision - ZRANGE.x) / (ZRANGE.y - ZRANGE.x);
 	previousCollision = (previousCollision - ZRANGE.x) / (ZRANGE.y - ZRANGE.x);
 
 	Collision[dispatchThreadId.xy] = float4(collision, previousCollision);
+
+	GroupMemoryBarrierWithGroupSync();
+
+	if (groupIndex == 0)
+		CollisionTileMask[groupId.xy] = SharedTileActive ? 1.0 : 0.0;
 }

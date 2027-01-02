@@ -9,6 +9,7 @@ Texture2D<float4> NormalTexture : register(t4);
 SamplerState PointSampler : register(s0);
 
 #include "Common/Color.hlsli"
+#include "Common/ColorManagement.hlsli"
 #include "Common/Random.hlsli"
 #include "Common/SharedData.hlsli"
 #include "SubsurfaceScattering/SSSCommon.hlsli"
@@ -20,6 +21,7 @@ SamplerState PointSampler : register(s0);
 #endif
 
 [numthreads(8, 8, 1)] void main(uint3 DTid : SV_DispatchThreadID) {
+	DTid.xy += DispatchOrigin;
 	// Early exit if dispatch thread is outside screen bounds
 	if (any(DTid.xy >= uint2(SharedData::BufferDim.xy)))
 		return;
@@ -55,8 +57,8 @@ SamplerState PointSampler : register(s0);
 		float4 originalColor = SSSRW[DTid.xy];
 		float4 color = SSSSBlurCS(texCoord, float2(0.0, 1.0), sssAmount, humanProfile);
 		float3 albedo = SSSDecodeAlbedo(AlbedoTexture[DTid.xy].rgb);
-		color.rgb = SSSApplyAlbedo(color.rgb, Color::IrradianceToLinear(originalColor.rgb), albedo, ScatterMode);
-		color.rgb = Color::IrradianceToGamma(color.rgb);
+		color.rgb = SSSApplyAlbedo(color.rgb, ColorManagement::SceneToLinear(originalColor.rgb), albedo, ScatterMode);
+		color.rgb = ColorManagement::LinearToScene(color.rgb);
 		SSSRW[DTid.xy] = float4(color.rgb, originalColor.a);
 	}
 

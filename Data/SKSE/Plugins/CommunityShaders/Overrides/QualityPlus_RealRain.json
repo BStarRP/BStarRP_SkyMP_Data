@@ -1,0 +1,15 @@
+{
+	"Enable": true,
+	"DropDensity": 8,
+	"Layers": true,
+	"Gusts": true,
+	"Curtains": true,
+	"ShellQuality": 2,
+	"ShellDensity": 0.25,
+	"_metadata": {
+		"modName": "Mereth QualityPlus",
+		"enabled": false,
+		"version": "2.2.3",
+		"description": "Dense rain, high quality streaks and distant thunderstorm curtains."
+	}
+}

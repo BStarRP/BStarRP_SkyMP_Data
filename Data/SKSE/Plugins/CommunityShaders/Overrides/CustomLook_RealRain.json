@@ -1,0 +1,15 @@
+{
+	"Enable": true,
+	"DropDensity": 5,
+	"Layers": true,
+	"Gusts": true,
+	"Curtains": false,
+	"ShellQuality": 0,
+	"ShellDensity": 0.16,
+	"_metadata": {
+		"modName": "Mereth Standard",
+		"enabled": true,
+		"version": "2.2.3",
+		"description": "Wind-driven rain with light distant streaks."
+	}
+}

@@ -2,8 +2,8 @@
 	"EnableTerrainShadow": false,
 	"_metadata": {
 		"modName": "Low assist (repo preset)",
-		"version": "1.0.0",
-		"description": "Tier 3: terrain heightmap shadow compute off (exterior GPU relief).",
+		"version": "2.2.3",
+		"description": "Disable distant terrain shadows.",
 		"enabled": false
 	}
 }

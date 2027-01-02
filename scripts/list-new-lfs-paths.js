@@ -24,18 +24,7 @@ if (!fs.existsSync(dataDir) || !fs.statSync(dataDir).isDirectory()) {
 const prev = JSON.parse(fs.readFileSync(prevManifestPath, 'utf8'));
 const prevPaths = new Set((prev.files || []).map((e) => (typeof e === 'string' ? e : e.path)).filter(Boolean));
 
-function getLfsExtensions() {
-  const attrPath = path.join(process.cwd(), '.gitattributes');
-  if (!fs.existsSync(attrPath)) return [];
-  const lines = fs.readFileSync(attrPath, 'utf8').split(/\r?\n/);
-  const exts = new Set();
-  for (const line of lines) {
-    if (!line.includes('filter=lfs')) continue;
-    const pattern = line.split(/\s+/)[0];
-    if (pattern && pattern.startsWith('*.')) exts.add(('.' + pattern.slice(2)).toLowerCase());
-  }
-  return [...exts];
-}
+const isLfsPath = require('./is-lfs-path');
 
 function listFiles(dir, baseDir = dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -53,13 +42,11 @@ function listFiles(dir, baseDir = dir) {
   return files;
 }
 
-const lfsExts = getLfsExtensions();
 const relativeFiles = listFiles(dataDir);
 const newLfsPaths = relativeFiles.filter((r) => {
   const pathEntry = `${prefix}/${r}`;
   if (prevPaths.has(pathEntry)) return false; // already in previous
-  const ext = path.extname(r).toLowerCase();
-  return lfsExts.includes(ext);
+  return isLfsPath(pathEntry);
 }).map((r) => `${prefix}/${r}`);
 
 newLfsPaths.forEach((p) => console.log(p));

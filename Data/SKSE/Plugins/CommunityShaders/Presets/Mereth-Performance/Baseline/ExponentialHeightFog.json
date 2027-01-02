@@ -1,0 +1,11 @@
+{
+	"enabled": 1,
+	"directionalInscatteringMultiplier": 2.08,
+	"inscatteringTint": [
+		0.72,
+		0.82,
+		1.0,
+		0.94
+	],
+	"fogDensity": 0.013
+}

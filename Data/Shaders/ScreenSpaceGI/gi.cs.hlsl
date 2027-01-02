@@ -42,12 +42,14 @@ Texture2D<float4> srcPrevY : register(t5);             // maybe half-res
 Texture2D<float2> srcPrevCoCg : register(t6);          // maybe half-res
 Texture2D<float4> srcPrevGISpecular : register(t7);    // maybe half-res
 Texture2D<float2> srcNormal : register(t8);
+Texture2D<unorm float> srcPrevAo : register(t9);  // maybe half-res
 
 RWTexture2D<unorm float> outAo : register(u0);
 RWTexture2D<float4> outY : register(u1);
 RWTexture2D<float2> outCoCg : register(u2);
 RWTexture2D<float4> outGISpecular : register(u3);
 RWTexture2D<half3> outPrevGeo : register(u4);
+RWTexture2D<unorm float> outAoResolved : register(u5);
 
 float GetDepthFade(float depth)
 {
@@ -63,23 +65,23 @@ float2 SpatioTemporalNoise(uint2 pixCoord, uint temporalIndex)  // without TAA, 
 	return srcNoise.Load(uint3(noiseCoord, 0));
 }
 
-// [Walter et al. 2007, "Microfacet models for refraction through rough surfaces"]
-float GetNormalDistributionFunctionGGX(float roughness, float NdotH)
+uint HorizonBitmask(float2 angleRange)
 {
-	float a = roughness * roughness;
-	float a2 = a * a;
-	float d = max((NdotH * a2 - NdotH) * NdotH + 1, 1e-5);
-	return a2 / (Math::PI * d * d);
+	uint2 bitsRange = uint2(round(angleRange.x * 32u), round((angleRange.y - angleRange.x) * 32u));
+	return (bitsRange.y >= 32u ? 0xFFFFFFFFu : ((1u << bitsRange.y) - 1u)) << bitsRange.x;
 }
 
-// [Heitz 2014, "Understanding the Masking-Shadowing Function in Microfacet-Based BRDFs"]
-float GetVisibilityFunctionSmithJointApprox(float roughness, float NdotV, float NdotL)
+// FastMath::ACos(1 + e) returns ~-1e35: fastSqrtNR0 of a negative.
+float ACosClamped(float x)
 {
-	float a = roughness * roughness;
-	float visSmithV = NdotL * (NdotV * (1 - a) + a);
-	float visSmithL = NdotV * (NdotL * (1 - a) + a);
-	float vis = visSmithV + visSmithL;
-	return vis > 0 ? (0.5 / vis) : 0;
+	return FastMath::ACos(clamp(x, -1, 1));
+}
+
+// Back-side horizon for the thickness offset; expanding |d - v*T|^2 cancels.
+float HorizonCosBack(float3 sampleDelta, float3 viewVec, float thickness)
+{
+	float3 back = sampleDelta - viewVec * thickness;
+	return dot(back, viewVec) * rsqrt(max(dot(back, back), EPSILON_LENGTH_SQ));
 }
 
 void CalculateGI(
@@ -107,7 +109,12 @@ void CalculateGI(
 
 	// Use screen-space position for noise indexing.
 	uint2 noiseCoord = uint2(normalizedScreenPos * OUT_FRAME_DIM);
-	const float2 localNoise = SpatioTemporalNoise(noiseCoord, FrameIndex);
+#ifdef TEMPORAL_DENOISER
+	// FrameCount stays 0 without TAA or upscaling, and the denoiser needs the noise to change every frame.
+	const float2 localNoise = SpatioTemporalNoise(noiseCoord, SharedData::FrameCountAlwaysActive);
+#else
+	const float2 localNoise = SpatioTemporalNoise(noiseCoord, SharedData::FrameCount);
+#endif
 	const float noiseSlice = localNoise.x;
 	const float noiseStep = localNoise.y;
 
@@ -115,22 +122,21 @@ void CalculateGI(
 
 	const float3 pixCenterPos = ScreenToViewPosition(normalizedScreenPos, viewspaceZ);
 	const float3 viewVec = normalize(-pixCenterPos);
-#ifdef GI_SPECULAR
-	const float NoV = clamp(dot(viewVec, viewspaceNormal), 1e-5, 1);
-#endif
-
-	// flip foliage normal
-	if (dot(viewVec, pixCenterPos) > 0)
-		viewspaceNormal = -viewspaceNormal;
 
 	float visibility = 0;
 	float visibilitySpecular = 0;
 	float4 radianceY = 0;
 	float2 radianceCoCg = 0;
+	// SH, YCoCg and the rotation are linear: sum hits raw, convert once.
+	float3 radianceSum = 0;
+	float radianceSumY = 0;
+	float3 radianceDirY = 0;
 	float3 radianceSpecular = 0;
 
 #ifdef GI_SPECULAR
 	const float roughness = max(0.2, saturate(1 - FULLRES_LOAD(srcNormalRoughness, dtid, uv * frameScale, samplerLinearClamp).z));  // can't handle low roughness
+	const float coneHalfAngles = max(5e-2, specularLobeHalfAngle(roughness));                                                       // not too small
+	const float rcpTwoConeHalfAngles = 0.5 / coneHalfAngles;
 #endif
 
 	for (uint slice = 0; slice < NumSlices; slice++) {
@@ -206,41 +212,35 @@ void CalculateGI(
 				float3 samplePos = ScreenToViewPosition(sampleScreenPos, SZ);
 				// Reject if the depth differs too much from the center pixel.
 				float3 sampleDelta = samplePos - pixCenterPos;
-				float3 sampleHorizonVec = normalize(sampleDelta);
 
-				// Back-side horizon vector for the surface-thickness offset.
-				float3 sampleBackHorizonVec = normalize(sampleDelta - viewVec * Thickness);
-
-				float angleFront = FastMath::ACos(dot(sampleHorizonVec, viewVec));  // either clamp or use float version for whatever reason
-				float angleBack = FastMath::ACos(dot(sampleBackHorizonVec, viewVec));
+				float dd = dot(sampleDelta, sampleDelta);
+				float dv = dot(sampleDelta, viewVec);
+				float rcpDist = rsqrt(max(dd, EPSILON_LENGTH_SQ));
+				float angleFront = ACosClamped(dv * rcpDist);
+				float angleBack = ACosClamped(HorizonCosBack(sampleDelta, viewVec, Thickness));
 				float2 angleRange = -sideSign * (sideSign == -1 ? float2(angleFront, angleBack) : float2(angleBack, angleFront));
 				// The math: https://www.desmos.com/calculator/je4y5ved2j
 				// Using smoothstep for cos: https://discord.com/channels/586242553746030596/586245736413528082/1102228968247144570
 				angleRange = smoothstep(0, 1, (angleRange + n) * Math::INV_PI + .5);
 
-				uint2 bitsRange = uint2(round(angleRange.x * 32u), round((angleRange.y - angleRange.x) * 32u));
-				uint maskedBits = s < AORadius ? ((1 << bitsRange.y) - 1) << bitsRange.x : 0;
+				uint maskedBits = s < AORadius ? HorizonBitmask(angleRange) : 0;
 
 #ifdef GI
-				// Back-side horizon vector for GI-radius sampling depth (~300 units).
-				float3 sampleBackHorizonVecGI = normalize(sampleDelta - viewVec * 300);
-				float angleBackGI = FastMath::ACos(dot(sampleBackHorizonVecGI, viewVec));
+				// Back-side horizon for GI-radius sampling depth (~300 units).
+				float angleBackGI = ACosClamped(HorizonCosBack(sampleDelta, viewVec, 300));
 				float2 angleRangeGI = -sideSign * (sideSign == -1 ? float2(angleFront, angleBackGI) : float2(angleBackGI, angleFront));
 
 #	ifdef GI_SPECULAR
-				float coneHalfAngles = max(5e-2, specularLobeHalfAngle(roughness));  // not too small
-				float2 angleRangeSpecular = clamp((angleRangeGI + nDom) * 0.5 / coneHalfAngles, -1, 1) * 0.5 + 0.5;
+				float2 angleRangeSpecular = clamp((angleRangeGI + nDom) * rcpTwoConeHalfAngles, -1, 1) * 0.5 + 0.5;
 
-				uint2 bitsRangeGISpecular = uint2(round(angleRangeSpecular.x * 32u), round((angleRangeSpecular.y - angleRangeSpecular.x) * 32u));
-				uint maskedBitsGISpecular = s < GIRadius ? ((1 << bitsRangeGISpecular.y) - 1) << bitsRangeGISpecular.x : 0;
+				uint maskedBitsGISpecular = s < GIRadius ? HorizonBitmask(angleRangeSpecular) : 0;
 #	endif
 
 				// The math: https://www.desmos.com/calculator/je4y5ved2j
 				// Using smoothstep for cos: https://discord.com/channels/586242553746030596/586245736413528082/1102228968247144570
 				angleRangeGI = smoothstep(0, 1, (angleRangeGI + n) * Math::INV_PI + .5);
 
-				uint2 bitsRangeGI = uint2(round(angleRangeGI.x * 32u), round((angleRangeGI.y - angleRangeGI.x) * 32u));
-				uint maskedBitsGI = s < GIRadius ? ((1 << bitsRangeGI.y) - 1) << bitsRangeGI.x : 0;
+				uint maskedBitsGI = s < GIRadius ? HorizonBitmask(angleRangeGI) : 0;
 
 				uint validBits = maskedBitsGI & ~bitmaskGI;
 				bool checkGI = validBits;
@@ -251,35 +251,30 @@ void CalculateGI(
 #	endif
 
 				if (checkGI) {
-					float giBoost = 4.0 * Math::PI * (1 + GIDistanceCompensation * smoothstep(0, GICompensationMaxDist, s * EffectRadius));
+					// PI / 32 is folded out of the loop; this factor can be negative.
+					float giBoost = 1 + GIDistanceCompensation * smoothstep(0, GICompensationMaxDist, s * EffectRadius);
 
 					// IL
 					float3 normalSample = GBuffer::DecodeNormal(srcNormal.SampleLevel(samplerPointClamp, sampleUV * OUT_FRAME_SCALE, mipLevelRadiance));
 					if (dot(samplePos, normalSample) > 0)
 						normalSample = -normalSample;
+					float3 sampleHorizonVec = sampleDelta * rcpDist;
 					float frontBackMult = -dot(normalSample, sampleHorizonVec);
 					frontBackMult = frontBackMult < 0 ? 0.0 : frontBackMult;  // backface
 
 					if (frontBackMult > 0.f) {
-						float3 sampleHorizonVecWS = normalize(mul(FrameBuffer::CameraViewInverse, half4(sampleHorizonVec, 0)).xyz);
+						float3 sampleRadiance = srcRadiance.SampleLevel(samplerPointClamp, sampleUV * OUT_FRAME_SCALE, mipLevelRadiance).rgb * giBoost;
+						float3 diffuseRadiance = max(sampleRadiance * countbits(validBits), 0);
+						// The mask is already cosine-weighted: divide by what the composite's cosine lobe decodes for this direction.
+						float cosineDecode = 0.25 + 0.5 * saturate(dot(viewspaceNormal, sampleHorizonVec));
+						float diffuseY = Color::RGBToYCoCg(diffuseRadiance).r / cosineDecode;
 
-						float3 sampleRadiance = srcRadiance.SampleLevel(samplerPointClamp, sampleUV * OUT_FRAME_SCALE, mipLevelRadiance).rgb * frontBackMult * giBoost * countbits(validBits) * 0.03125;
-						sampleRadiance = max(sampleRadiance, 0);
-						float3 sampleRadianceYCoCg = Color::RGBToYCoCg(sampleRadiance);
-
-						radianceY += sampleRadianceYCoCg.r * SphericalHarmonics::Evaluate(sampleHorizonVecWS);
-						radianceCoCg += sampleRadianceYCoCg.gb;
+						radianceSum += diffuseRadiance;
+						radianceSumY += diffuseY;
+						radianceDirY += diffuseY * sampleHorizonVec;
 
 #	ifdef GI_SPECULAR
-						// thank u Olivier!
-						float NoH = clamp(dot(viewspaceNormal, normalize(viewVec + sampleHorizonVec)), 1e-2, 1);
-						float NoL = clamp(dot(viewspaceNormal, sampleHorizonVec), 1e-2, 1);
-
-						float3 specularRadiance = sampleRadiance * countbits(overlappedBitsSpecular) * 0.03125;
-						specularRadiance *= GetNormalDistributionFunctionGGX(roughness, NoH) * GetVisibilityFunctionSmithJointApprox(roughness, NoV, NoL);
-						specularRadiance = max(0, specularRadiance);
-
-						radianceSpecular += specularRadiance;
+						radianceSpecular += max(sampleRadiance * frontBackMult * countbits(overlappedBitsSpecular), 0);
 #	endif
 					}
 				}
@@ -288,6 +283,9 @@ void CalculateGI(
 				bitmask |= maskedBits;
 #ifdef GI
 				bitmaskGI |= maskedBitsGI;
+#	ifdef GI_SPECULAR
+				bitmaskGISpecular |= maskedBitsGISpecular;
+#	endif
 #endif
 			}
 		}
@@ -303,16 +301,23 @@ void CalculateGI(
 
 	visibility *= rcpNumSlices;
 	visibility = lerp(saturate(visibility), 0, depthFade);
-	visibility = 1 - pow(abs(1 - visibility), AOPower);
 
 #ifdef GI
-	radianceY *= rcpNumSlices;
+	const float radianceScale = 0.03125 * rcpNumSlices;
+
+	float3 radianceDirWS = ViewToWorldVector(radianceDirY, FrameBuffer::CameraViewInverse);
+	radianceY = SphericalHarmonics::Evaluate(radianceDirWS);
+	radianceY.x *= radianceSumY;  // band 0 does not depend on direction
+	radianceY *= Math::PI * radianceScale;
 	radianceY = lerp(radianceY, 0, depthFade);
 
-	radianceCoCg *= rcpNumSlices * GISaturation;
+	// No cosine lobe decodes CoCg, so it is stored as irradiance / PI.
+	radianceCoCg = Color::RGBToYCoCg(radianceSum).gb * (radianceScale * GISaturation);
+	radianceCoCg = lerp(radianceCoCg, 0, depthFade);
 
 #	ifdef GI_SPECULAR
-	radianceSpecular *= rcpNumSlices;
+	// Same estimator as visibilitySpecular; reflectance applies the BRDF.
+	radianceSpecular *= 0.03125 * rcpNumSlices;
 	radianceSpecular = lerp(radianceSpecular, 0, depthFade);
 
 	visibilitySpecular *= rcpNumSlices;
@@ -358,6 +363,7 @@ void CalculateGI(
 #ifdef TEMPORAL_DENOISER
 		float lerpFactor = rcp(srcAccumFrames[pxCoord] * 255);
 
+		float prevAo = srcPrevAo[pxCoord];
 		float4 prevY = srcPrevY[pxCoord];
 		float2 prevCoCg = srcPrevCoCg[pxCoord];
 
@@ -376,16 +382,24 @@ void CalculateGI(
 			float2 cR = srcPrevCoCg[pxCoord + int2(1, 0)];
 			float2 cU = srcPrevCoCg[pxCoord + int2(0, -1)];
 			float2 cD = srcPrevCoCg[pxCoord + int2(0, 1)];
+			float aL = srcPrevAo[pxCoord + int2(-1, 0)];
+			float aR = srcPrevAo[pxCoord + int2(1, 0)];
+			float aU = srcPrevAo[pxCoord + int2(0, -1)];
+			float aD = srcPrevAo[pxCoord + int2(0, 1)];
 
+			float nMinAo = min(min(min(aL, aR), min(aU, aD)), currAo);
+			float nMaxAo = max(max(max(aL, aR), max(aU, aD)), currAo);
 			float4 nMinY = min(min(min(yL, yR), min(yU, yD)), currY);
 			float4 nMaxY = max(max(max(yL, yR), max(yU, yD)), currY);
 			float2 nMinCoCg = min(min(min(cL, cR), min(cU, cD)), currCoCg);
 			float2 nMaxCoCg = max(max(max(cL, cR), max(cU, cD)), currCoCg);
 
+			prevAo = clamp(prevAo, nMinAo, nMaxAo);
 			prevY = clamp(prevY, nMinY, nMaxY);
 			prevCoCg = clamp(prevCoCg, nMinCoCg, nMaxCoCg);
 		}
 
+		currAo = lerp(prevAo, currAo, lerpFactor);
 		currY = lerp(prevY, currY, lerpFactor);
 		currCoCg = lerp(prevCoCg, currCoCg, lerpFactor);
 #	ifdef GI_SPECULAR
@@ -398,6 +412,9 @@ void CalculateGI(
 	currGIAOSpecular = filterNaN(currGIAOSpecular);
 
 	outAo[pxCoord] = currAo;
+#if !defined(HALF_RES) && !defined(QUARTER_RES)
+	outAoResolved[pxCoord] = ResolveAO(currAo);
+#endif
 	outY[pxCoord] = currY;
 	outCoCg[pxCoord] = currCoCg;
 #ifdef GI_SPECULAR

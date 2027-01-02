@@ -1,0 +1,28 @@
+{
+	"name": "Mereth - Dark Nights and Warm Interiors",
+	"type": "CS",
+	"version": "1.0.0",
+	"csVersion": "2.2.3",
+	"description": "Dark outdoor nights, warm firelight and deep interior shadows. Pair with Standard, Performance or Quality+.",
+	"requiredFeatures": [
+		"PostProcessing",
+		"LinearLighting",
+		"Skylighting",
+		"ExponentialHeightFog"
+	],
+	"disableAtBoot": {
+		"PostProcessing": false,
+		"LinearLighting": false,
+		"ExponentialHeightFog": false,
+		"Skylighting": false,
+		"VolumetricLighting": false,
+		"ImageBasedLighting": false,
+		"RealRain": false,
+		"ProceduralSun": false,
+		"SkySync": false
+	},
+	"periodTransitionHours": 2.0,
+	"weatherTransitionScale": 1.0,
+	"locationTransitionSeconds": 5.0,
+	"transitionEase": 1.0
+}

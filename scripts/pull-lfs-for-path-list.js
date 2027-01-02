@@ -88,18 +88,7 @@ if (!listPath || !fs.existsSync(listPath)) {
   process.exit(0);
 }
 
-function getLfsExtensions() {
-  const attrPath = path.join(process.cwd(), '.gitattributes');
-  if (!fs.existsSync(attrPath)) return [];
-  const lines = fs.readFileSync(attrPath, 'utf8').split(/\r?\n/);
-  const exts = new Set();
-  for (const line of lines) {
-    if (!line.includes('filter=lfs')) continue;
-    const pattern = line.split(/\s+/)[0];
-    if (pattern && pattern.startsWith('*.')) exts.add(('.' + pattern.slice(2)).toLowerCase());
-  }
-  return [...exts];
-}
+const isLfsPath = require('./is-lfs-path');
 
 const tracked = new Set(
   execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
@@ -108,10 +97,9 @@ const tracked = new Set(
 );
 
 const lines = fs.readFileSync(listPath, 'utf8').split(/\n/).map((l) => l.trim()).filter(Boolean);
-const exts = getLfsExtensions();
-const lfsPaths = lines.filter((p) => exts.includes(path.extname(p).toLowerCase()) && tracked.has(p));
+const lfsPaths = lines.filter((p) => isLfsPath(p) && tracked.has(p));
 
-const skipped = lines.filter((p) => exts.includes(path.extname(p).toLowerCase()) && !tracked.has(p));
+const skipped = lines.filter((p) => isLfsPath(p) && !tracked.has(p));
 if (skipped.length > 0) {
   console.warn('Skipping', skipped.length, 'path(s) not in git index, e.g.:');
   skipped.slice(0, 5).forEach((p) => console.warn('  ', p));

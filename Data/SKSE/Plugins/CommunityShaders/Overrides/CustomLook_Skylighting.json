@@ -5,6 +5,7 @@
 		"modName": "Custom look - default tier (repo)",
 		"version": "4.6.0",
 		"description": "Sky fill in shade (CS default diffuse floor) so outdoor dusk is not crushed black.",
-		"enabled": true
+		"enabled": true,
+		"merethManaged": true
 	}
 }

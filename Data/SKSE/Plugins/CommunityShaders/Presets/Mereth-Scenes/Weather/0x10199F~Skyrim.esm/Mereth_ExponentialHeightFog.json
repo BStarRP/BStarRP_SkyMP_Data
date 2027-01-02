@@ -1,0 +1,10 @@
+{
+	"fogDensity": 0.052,
+	"directionalInscatteringMultiplier": 3.85,
+	"inscatteringTint": {
+		"x": 0.4,
+		"y": 0.56,
+		"z": 1.0,
+		"w": 1.42
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"EnableTerrainShadow": true,
+	"_metadata": {
+		"modName": "Mereth Standard",
+		"enabled": true,
+		"version": "2.2.3",
+		"description": "Terrain shadows enabled."
+	}
+}

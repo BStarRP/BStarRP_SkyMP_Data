@@ -1,0 +1,11 @@
+{
+	"Enabled": true,
+	"EnableGI": true,
+	"EnableExperimentalSpecularGI": false,
+	"GIStrength": 0.28,
+	"AOPower": 1.06,
+	"ResolutionMode": 1,
+	"NumSlices": 3,
+	"NumSteps": 6,
+	"MaxAccumFrames": 8
+}

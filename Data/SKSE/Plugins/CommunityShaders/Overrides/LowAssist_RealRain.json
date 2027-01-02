@@ -1,0 +1,15 @@
+{
+	"Enable": true,
+	"DropDensity": 2,
+	"Layers": false,
+	"Gusts": false,
+	"Curtains": false,
+	"ShellQuality": 0,
+	"ShellDensity": 0.1,
+	"_metadata": {
+		"modName": "Mereth Performance",
+		"enabled": false,
+		"version": "2.2.3",
+		"description": "Near drops only for lighter GPU load."
+	}
+}

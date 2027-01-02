@@ -1,0 +1,9 @@
+{
+	"EnableTerrainShadow": true,
+	"_metadata": {
+		"modName": "Mereth QualityPlus",
+		"enabled": false,
+		"version": "2.2.3",
+		"description": "Terrain shadows enabled."
+	}
+}

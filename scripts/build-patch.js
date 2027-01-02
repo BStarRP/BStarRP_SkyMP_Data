@@ -108,19 +108,7 @@ function getChangedPathEntries(prevTag, patchDirName) {
   }
 }
 
-/** LFS-tracked extensions (from .gitattributes). Unchanged LFS paths may stay pointers on disk — do not hash. */
-function getLfsExtensions() {
-  const attrPath = path.join(process.cwd(), '.gitattributes');
-  if (!fs.existsSync(attrPath)) return [];
-  const lines = fs.readFileSync(attrPath, 'utf8').split(/\r?\n/);
-  const exts = new Set();
-  for (const line of lines) {
-    if (!line.includes('filter=lfs')) continue;
-    const pattern = line.split(/\s+/)[0];
-    if (pattern && pattern.startsWith('*.')) exts.add(('.' + pattern.slice(2)).toLowerCase());
-  }
-  return [...exts];
-}
+const isLfsPath = require('./is-lfs-path');
 
 const relativeFiles = listFiles(absPatchDir);
 let prevMap = null;
@@ -156,8 +144,7 @@ if (prevManifestPath && fs.existsSync(prevManifestPath)) {
       if (prevMap && changedPathEntries && !changedPathEntries.has(pathEntry)) {
         const prevEntry = prevMap.get(pathEntry);
         if (prevEntry && prevEntry.hash != null) {
-          const ext = path.extname(r).toLowerCase();
-          if (!getLfsExtensions().includes(ext)) {
+          if (!isLfsPath(pathEntry)) {
             const stat = fs.statSync(fullPath);
             const hash = sha256File(fullPath);
             if (stat.size !== prevEntry.size || hash !== prevEntry.hash) {

@@ -7,7 +7,6 @@
  */
 
 const fs = require('fs');
-const path = require('path');
 const { execFileSync } = require('child_process');
 
 const listPath = process.argv[2];
@@ -15,18 +14,7 @@ if (!listPath || !fs.existsSync(listPath)) {
   process.exit(0);
 }
 
-function getLfsExtensions() {
-  const attrPath = path.join(process.cwd(), '.gitattributes');
-  if (!fs.existsSync(attrPath)) return [];
-  const lines = fs.readFileSync(attrPath, 'utf8').split(/\r?\n/);
-  const exts = new Set();
-  for (const line of lines) {
-    if (!line.includes('filter=lfs')) continue;
-    const pattern = line.split(/\s+/)[0];
-    if (pattern && pattern.startsWith('*.')) exts.add(('.' + pattern.slice(2)).toLowerCase());
-  }
-  return [...exts];
-}
+const isLfsPath = require('./is-lfs-path');
 
 const tracked = new Set(
   execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
@@ -34,13 +22,12 @@ const tracked = new Set(
     .filter(Boolean)
 );
 
-const exts = getLfsExtensions();
 const seen = new Set();
 const lines = fs.readFileSync(listPath, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
 for (const p of lines) {
   if (!tracked.has(p)) continue;
-  if (!exts.includes(path.extname(p).toLowerCase())) continue;
+  if (!isLfsPath(p)) continue;
   if (seen.has(p)) continue;
   seen.add(p);
   process.stdout.write(p + '\n');

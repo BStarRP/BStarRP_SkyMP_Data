@@ -147,7 +147,7 @@ namespace BRDF
 	// [Estevez et al. 2017, "Production Friendly Microfacet Sheen BRDF"]
 	float D_Charlie(float roughness, float NdotH)
 	{
-		float invAlpha = pow(abs(roughness), -4);
+		float invAlpha = pow(abs(roughness), -2);
 		float cos2h = NdotH * NdotH;
 		float sin2h = 1.0 - cos2h;
 		return (2.0 + invAlpha) * pow(abs(sin2h), invAlpha * 0.5) / Math::TAU;
@@ -169,9 +169,22 @@ namespace BRDF
 	float Vis_SmithJointApprox(float roughness, float NdotV, float NdotL)
 	{
 		float a = roughness * roughness;
-		float Vis_SmithV = NdotL * (NdotV * (1.0 + a) + a);
-		float Vis_SmithL = NdotV * (NdotL * (1.0 + a) + a);
+		float Vis_SmithV = NdotL * (NdotV * (1.0 - a) + a);
+		float Vis_SmithL = NdotV * (NdotL * (1.0 - a) + a);
 		return rcp(max(Vis_SmithV + Vis_SmithL, EPSILON_DIVISION)) * 0.5;
+	}
+
+	// Filament-style compensation using a fit to the F = 1 integral of D_GGX * Vis_SmithJointApprox.
+	float3 GGXEnergyCompensation(float roughness, float NdotV, float3 F0)
+	{
+		float a = roughness * roughness;
+		float t = NdotV * rcp(NdotV + 1.103665f * a);
+		float x = 2.0f * t - 1.0f;
+		float grazingLoss = 1.424916f + x * (0.341704f + x * (-0.646581f - 0.742605f * x)) -
+		                    roughness * (0.847600f + 1.693598f * x);
+		float roughnessLoss = 1.841562f + 0.210406f * NdotV - 0.899554f * roughness;
+		float singleScatterAlbedo = saturate(1.0f - t * ((1.0f - t) * grazingLoss + a * a * roughnessLoss));
+		return 1.0f + F0 * (rcp(singleScatterAlbedo) - 1.0f);
 	}
 
 	float Vis_SmithJoint(float roughness, float NdotV, float NdotL)
