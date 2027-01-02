@@ -90,6 +90,7 @@
 
 ### 🏘️ World & Settlements
 
+- Updated Stendarr’s Beacon with new furnishings and cleared the entrance to Dayspring Canyon.
 - Corrected the Dawnstar boathouse entrance for saves that still used its former location. Keys and locks still work as before.
 - Restored the public loom, charcoal kiln, carpentry bench and smelter in Riften.
 - Added shop ledgers and storage crates in Riften and at Heartwood Mill, plus a donation chest in Riften's Temple of Mara.
